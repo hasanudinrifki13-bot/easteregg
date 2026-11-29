@@ -1,0 +1,1614 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDevelopersList } from '@/lib/db';
+
+const developers = await getDevelopersList();
+---
+
+<BaseLayout title="Whoops! Secret Page - Team Developer AMIK Taruna" showNav={false} showFooter={true}>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&display=swap');
+    :root {
+      --bg-deep: #070b14;
+      --bg-surface: #0f172a;
+      --accent-emerald: #10b981;
+      --accent-gold: #fbbf24;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Hero Section - Midnight Aurora Glow + Hacker Glitch */
+    .hero-secret {
+      min-height: 100vh;
+      padding: 80px 20px 60px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(251, 191, 36, 0.14), transparent 45%),
+        linear-gradient(180deg, #070b14 0%, #0b1324 100%);
+      overflow: hidden;
+      color: #f8fafc;
+    }
+
+    /* Subtle CRT Scanlines Overlay */
+    .hero-secret::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+    }
+
+    /* Matrix Digital Rain Canvas */
+    .matrix-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    /* Seamless Bottom Fade agar nyambung ke Section Makers */
+    .hero-bottom-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 220px;
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0) 0%, rgba(7, 11, 20, 0.75) 55%, #070b14 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Cyber Hacker Grid + Glow */
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.09) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 82%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Cyber HUD Corner Brackets */
+    .cyber-hud-tl,
+    .cyber-hud-br {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.45;
+    }
+
+    .cyber-hud-tl {
+      top: 24px;
+      left: 24px;
+      border-top: 2px solid #34d399;
+      border-left: 2px solid #34d399;
+    }
+
+    .cyber-hud-br {
+      bottom: 24px;
+      right: 24px;
+      border-bottom: 2px solid #fbbf24;
+      border-right: 2px solid #fbbf24;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .unlocked-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+    }
+
+    .unlocked-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Cursor Hacker Aura */
+    .cursor-aura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(16, 185, 129, 0.16) 0%,
+        rgba(0, 245, 212, 0.06) 35%,
+        transparent 70%
+      );
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: screen;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-aura {
+        display: none;
+      }
+    }
+
+    /* CRT TV Shutoff & Secret Video Overlay */
+    .crt-blackout {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .crt-blackout.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .crt-beam {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle, #ffffff 0%, #34d399 45%, #000000 85%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .crt-blackout.is-shutting-down .crt-beam {
+      animation: tvShutOff 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+    }
+
+    @keyframes tvShutOff {
+      0% {
+        opacity: 0.95;
+        transform: scale(1, 1);
+      }
+      45% {
+        opacity: 1;
+        transform: scale(1, 0.014);
+      }
+      80% {
+        opacity: 1;
+        transform: scale(0.06, 0.014);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0, 0);
+      }
+    }
+
+    .secret-video {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      background: #000000;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .secret-video.is-playing {
+      opacity: 1;
+    }
+
+    .unmute-fallback-btn {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      background: rgba(7, 11, 20, 0.85);
+      color: #34d399;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .unmute-fallback-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .secret-hint-corner {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      z-index: 20;
+      padding: 10px 14px;
+      font-family: 'Space Grotesk', monospace, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #34d399;
+      opacity: 0;
+      cursor: default;
+      user-select: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .secret-hint-corner:hover {
+      opacity: 0.45;
+    }
+
+    .cheat-hint-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    .secret-emoji-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .secret-emoji-btn.pos-left {
+      transform: translateX(-56px) scale(1.2);
+    }
+
+    .secret-emoji-btn.pos-right {
+      transform: translateX(56px) scale(1.2);
+    }
+
+    .secret-emoji-btn.pos-center {
+      transform: translateX(0) scale(1.28);
+    }
+
+    /* Mode Konslet Global (Shake HP) */
+    .short-circuit-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99998;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.9);
+      border: 1px solid #fca5a5;
+      color: #ffffff;
+      font-family: 'Space Grotesk', monospace, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+      display: none;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    :global(body.short-circuit-mode) .short-circuit-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: bannerBlink 0.22s infinite alternate;
+    }
+
+    :global(body.short-circuit-mode) main {
+      animation: globalShortCircuit 0.16s infinite, globalColorGlitch 0.35s infinite;
+    }
+
+    :global(body.short-circuit-mode) .dev-card,
+    :global(body.short-circuit-mode) .fact-card {
+      border-color: rgba(255, 42, 109, 0.75) !important;
+      box-shadow: -3px 0 18px rgba(0, 245, 212, 0.35), 3px 0 18px rgba(255, 42, 109, 0.45) !important;
+    }
+
+    @keyframes globalShortCircuit {
+      0% { transform: translate(0, 0) skew(0deg); }
+      20% { transform: translate(-4px, 2px) skew(-1.2deg); }
+      40% { transform: translate(4px, -2px) skew(1.5deg); }
+      60% { transform: translate(-3px, -1px) skew(0.8deg); }
+      80% { transform: translate(3px, 2px) skew(-1deg); }
+      100% { transform: translate(0, 0) skew(0deg); }
+    }
+
+    @keyframes globalColorGlitch {
+      0%, 100% { filter: contrast(1.15) hue-rotate(0deg); }
+      33% { filter: contrast(1.45) hue-rotate(95deg) saturate(1.6); }
+      66% { filter: contrast(1.3) hue-rotate(-70deg) invert(0.06); }
+    }
+
+    @keyframes bannerBlink {
+      0% { opacity: 1; transform: translateX(-50%) scale(1); }
+      100% { opacity: 0.65; transform: translateX(-49%) scale(1.03); }
+    }
+
+    .whoops-title {
+      position: relative;
+      display: inline-block;
+      cursor: crosshair;
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', monospace, sans-serif;
+      font-size: clamp(3.6rem, 12vw, 7.5rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 0.95;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 10%, #34d399 50%, #fbbf24 90%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientFlow 5s linear infinite, glitchMain 3.2s infinite;
+      filter: drop-shadow(0 8px 28px rgba(16, 185, 129, 0.28));
+    }
+
+    .whoops-title:hover {
+      animation: gradientFlow 1.5s linear infinite, glitchMain 0.45s infinite;
+    }
+
+    .whoops-title:hover::before {
+      animation: glitchSliceTop 0.35s infinite linear alternate-reverse;
+    }
+
+    .whoops-title:hover::after {
+      animation: glitchSliceBottom 0.3s infinite linear alternate-reverse;
+    }
+
+    .whoops-title::before,
+    .whoops-title::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-text-fill-color: initial;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .whoops-title::before {
+      color: #00f5d4;
+      text-shadow: -2px 0 #10b981;
+      animation: glitchSliceTop 2.4s infinite linear alternate-reverse;
+      opacity: 0.85;
+    }
+
+    .whoops-title::after {
+      color: #ff2a6d;
+      text-shadow: 2px 0 #fbbf24;
+      animation: glitchSliceBottom 1.9s infinite linear alternate-reverse;
+      opacity: 0.85;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes glitchMain {
+      0%, 82%, 100% {
+        transform: translate(0, 0) skew(0deg);
+        opacity: 1;
+      }
+      83% {
+        transform: translate(-3px, 1px) skew(-4deg);
+        opacity: 0.85;
+      }
+      84% {
+        transform: translate(3px, -1px) skew(5deg);
+        opacity: 1;
+      }
+      85% {
+        transform: translate(-2px, 0) skew(0deg);
+        opacity: 0.65;
+      }
+      86% {
+        transform: translate(2px, 1px) skew(-2deg);
+        opacity: 1;
+      }
+      92% {
+        transform: translate(0, 0) skew(0deg);
+        opacity: 1;
+      }
+      93% {
+        transform: translate(4px, -1px) skew(6deg);
+        opacity: 0.75;
+      }
+      94% {
+        transform: translate(-2px, 1px) skew(-3deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes glitchSliceTop {
+      0%, 75%, 100% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+      }
+      76% {
+        clip-path: inset(12% 0 58% 0);
+        transform: translate(-5px, -2px);
+      }
+      78% {
+        clip-path: inset(40% 0 32% 0);
+        transform: translate(4px, 1px);
+      }
+      80% {
+        clip-path: inset(65% 0 10% 0);
+        transform: translate(-3px, 0);
+      }
+      82% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+      }
+      90% {
+        clip-path: inset(20% 0 50% 0);
+        transform: translate(6px, -1px);
+      }
+      92% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+      }
+    }
+
+    @keyframes glitchSliceBottom {
+      0%, 70%, 100% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+      }
+      72% {
+        clip-path: inset(55% 0 18% 0);
+        transform: translate(5px, 2px);
+      }
+      74% {
+        clip-path: inset(25% 0 45% 0);
+        transform: translate(-5px, -1px);
+      }
+      76% {
+        clip-path: inset(75% 0 5% 0);
+        transform: translate(3px, 0);
+      }
+      78% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+      }
+      88% {
+        clip-path: inset(45% 0 25% 0);
+        transform: translate(-6px, 2px);
+      }
+      90% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+      }
+    }
+
+    .easter-subtitle {
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+      animation: hackerFlicker 4s infinite;
+    }
+
+    @keyframes hackerFlicker {
+      0%, 91%, 93%, 95%, 100% { opacity: 1; text-shadow: 0 0 18px rgba(251, 191, 36, 0.35); }
+      92% { opacity: 0.35; text-shadow: -2px 0 #ff2a6d, 2px 0 #00f5d4; }
+      94% { opacity: 0.7; text-shadow: 2px 0 #ff2a6d, -2px 0 #00f5d4; }
+    }
+
+    .hero-desc {
+      max-width: 620px;
+      font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+      line-height: 1.75;
+      color: #cbd5e1;
+      margin: 0 auto 46px;
+    }
+
+    .scroll-indicator {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      transition: color 0.2s;
+    }
+
+    .scroll-indicator:hover {
+      color: #34d399;
+    }
+
+    .scroll-bounce {
+      animation: bounceDown 1.8s infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* Section Makers - Seamless 3D Transition (Tanpa Garis Kaku) */
+    .makers-section {
+      padding: 100px 20px 108px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.1), transparent 52%),
+        linear-gradient(180deg, #070b14 0%, #0b1324 35%, #070b14 100%);
+      position: relative;
+      color: #f8fafc;
+      perspective: 1200px;
+    }
+
+    /* 3D Scroll Reveal Animations */
+    [data-reveal] {
+      opacity: 0;
+      transform: perspective(1000px) translate3d(0, 48px, -60px) rotateX(12deg) scale(0.95);
+      transition:
+        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: transform, opacity;
+    }
+
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #34d399;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-eyebrow::before,
+    .section-eyebrow::after {
+      content: '';
+      width: 28px;
+      height: 1.5px;
+      background: rgba(52, 211, 153, 0.5);
+    }
+
+    .makers-heading {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .makers-sub {
+      max-width: 540px;
+      margin: 0 auto 52px;
+      color: #94a3b8;
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    /* Developer Grid - 5 Kolom di Laptop */
+    .dev-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 576px) {
+      .dev-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 768px) {
+      .dev-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 992px) {
+      .dev-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    /* Developer Glass Card */
+    .dev-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px 18px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dev-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #10b981, #fbbf24);
+      z-index: 2;
+    }
+
+    .dev-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(52, 211, 153, 0.16),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dev-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dev-card:hover {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 32px rgba(16, 185, 129, 0.16);
+    }
+
+    .dev-card:hover::after {
+      opacity: 1;
+    }
+
+    .dev-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      padding: 3px;
+      background: linear-gradient(135deg, #10b981, #fbbf24);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .dev-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0f172a;
+    }
+
+    .dev-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .dev-role {
+      display: inline-block;
+      align-self: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .dev-bio {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .fun-facts-box {
+      text-align: left;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      margin-top: auto;
+    }
+
+    .fun-facts-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fun-facts-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fun-facts-list li {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .fun-facts-list li i {
+      color: #34d399;
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
+
+    /* Social Media Buttons (IG, TikTok, WA) */
+    .dev-socials {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dev-social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .dev-social-btn:hover {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* SECTION 3: BY THE NUMBERS / FAKTA PEMBANGUNAN PORTAL */
+    .facts-section {
+      padding: 88px 20px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.07), transparent 60%),
+        linear-gradient(180deg, #070b14 0%, #050810 50%, #070b14 100%);
+      color: #ffffff;
+      perspective: 1200px;
+    }
+
+    .facts-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #34d399;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .facts-heading {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      margin-bottom: 42px;
+    }
+
+    .fact-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 28px 18px;
+      height: 100%;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .fact-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .fact-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .fact-value {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .fact-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    /* SECTION 4: TERIMA KASIH SUDAH MENEMUKAN INI */
+    .thanks-section {
+      padding: 88px 20px 96px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+        #070b14;
+      color: #f8fafc;
+    }
+
+    .thanks-emoji {
+      font-size: 2.8rem;
+      line-height: 1;
+      margin-bottom: 18px;
+      display: inline-block;
+      animation: floatHeart 2.8s ease-in-out infinite;
+    }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .thanks-heading {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.35rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .thanks-desc {
+      max-width: 520px;
+      margin: 0 auto 34px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .btn-thanks-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: #059669;
+      border: 1.5px solid #059669;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.32);
+    }
+
+    .btn-thanks-primary:hover {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-thanks-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-thanks-outline:hover {
+      border-color: #34d399;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.08);
+      transform: translateY(-2px);
+    }
+  </style>
+
+  <div id="cursor-glow" class="cursor-aura" aria-hidden="true"></div>
+  <div class="short-circuit-banner" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>SYSTEM ERROR // KONSLET DETECTED</span>
+  </div>
+
+  <!-- OVERLAY TV MATI & VIDEO RAHASIA -->
+  <div id="crt-blackout" class="crt-blackout" aria-hidden="true">
+    <div class="crt-beam"></div>
+    <video id="secret-video" class="secret-video" src="/videos/secret.mp4" playsinline preload="auto"></video>
+    <button id="unmute-fallback-btn" type="button" class="unmute-fallback-btn">
+      <i class="bi bi-volume-up-fill"></i>
+      <span>TAP UNTUK NYALAKAN SUARA</span>
+    </button>
+  </div>
+
+  <!-- SECTION 1: HERO EASTER EGG -->
+  <section class="hero-secret">
+    <div class="secret-hint-corner" title="Kode Rahasia">↓ ↓ ← → ↑ ↓</div>
+    <canvas id="matrix-bg" class="matrix-canvas" aria-hidden="true"></canvas>
+    <div class="hero-grid-bg"></div>
+    <div class="hero-bottom-fade" aria-hidden="true"></div>
+    <div class="cyber-hud-tl" aria-hidden="true"></div>
+    <div class="cyber-hud-br" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <div class="unlocked-pill">
+        <span class="unlocked-dot"></span>
+        <span>SECRET PAGE UNLOCKED</span>
+      </div>
+
+      <h1 class="whoops-title" data-text="WHOOPS!">WHOOPS!</h1>
+      <div class="easter-subtitle">YOU FOUND AN EASTER EGG 🥚</div>
+
+      <p class="hero-desc">
+        Selamat! Kamu menemukan halaman rahasia ini.<br />
+        Kenalkan tim <strong class="text-white fw-extrabold">Developer</strong> yang membangun web anda dari nol.
+      </p>
+
+      <a href="#makers" class="scroll-indicator">
+        <span>SCROLL KE BAWAH</span>
+        <i class="bi bi-chevron-double-down fs-5 scroll-bounce"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE MAKERS / TIM DI BALIK LAYAR (5 KOLOM) -->
+  <section id="makers" class="makers-section">
+    <div class="container text-center" style="max-width: 1360px;">
+      <div data-reveal>
+        <div class="section-eyebrow">THE MAKERS</div>
+        <h2 class="makers-heading">TIM DI BALIK LAYAR</h2>
+        <p class="makers-sub">
+          Orang-orang yang rela begadang, overdosis americano, dan debugging tanpa henti.
+        </p>
+      </div>
+
+      <div class="dev-grid">
+        {developers.map((dev, index) => (
+          <div data-reveal style={`--reveal-delay: ${index * 90}ms;`}>
+            <div class="dev-card text-center">
+              <div class="dev-avatar">
+                <img
+                  src={dev.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(dev.nama)}&background=064e3b&color=fbbf24&size=200&bold=true`}
+                  alt={dev.nama}
+                  style="object-position: center 20%;"
+                />
+              </div>
+              <h3 class="dev-name">{dev.nama}</h3>
+              <span class="dev-role">{dev.role}</span>
+              <p class="dev-bio">{dev.bio}</p>
+
+              <div class="fun-facts-box">
+                <div class="fun-facts-title">
+                  <i class="bi bi-star-fill"></i>
+                  <span>FUN FACTS</span>
+                </div>
+                <ul class="fun-facts-list">
+                  {dev.funFacts.map((fact) => (
+                    <li>
+                      <i class="bi bi-chevron-right"></i>
+                      <span>{fact}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="dev-socials">
+                <a
+                  href={dev.ig || 'https://instagram.com/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dev-social-btn"
+                  title="Instagram"
+                  aria-label={`Instagram ${dev.nama}`}
+                >
+                  <i class="bi bi-instagram"></i>
+                </a>
+                <a
+                  href={dev.tiktok || 'https://tiktok.com/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dev-social-btn"
+                  title="TikTok"
+                  aria-label={`TikTok ${dev.nama}`}
+                >
+                  <i class="bi bi-tiktok"></i>
+                </a>
+                <a
+                  href={dev.wa || 'https://wa.me/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dev-social-btn"
+                  title="WhatsApp"
+                  aria-label={`WhatsApp ${dev.nama}`}
+                >
+                  <i class="bi bi-whatsapp"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: BY THE NUMBERS / FAKTA PEMBANGUNAN PORTAL -->
+  <section class="facts-section text-center">
+    <div class="container" style="max-width: 920px;">
+      <div data-reveal>
+        <div class="facts-eyebrow">BY THE NUMBERS</div>
+        <h2 class="facts-heading">FAKTA PEMBANGUNAN PORTAL</h2>
+      </div>
+
+      <div class="row g-3 justify-content-center">
+        <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 0ms;">
+          <div class="fact-card">
+            <span class="fact-icon">⌨️</span>
+            <div class="fact-value">1000+</div>
+            <div class="fact-label">JAM CODING</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 90ms;">
+          <div class="fact-card">
+            <span class="fact-icon">☕</span>
+            <div class="fact-value">&infin;</div>
+            <div class="fact-label">GELAS KOPI</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 180ms;">
+          <div class="fact-card">
+            <span class="fact-icon">🐛</span>
+            <div class="fact-value">999</div>
+            <div class="fact-label">BUG DIPERBAIKI</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 270ms;">
+          <div class="fact-card">
+            <span class="fact-icon">🚀</span>
+            <div class="fact-value">1</div>
+            <div class="fact-label">PORTAL KEREN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: TERIMA KASIH SUDAH MENEMUKAN INI -->
+  <section class="thanks-section text-center">
+    <div class="container" style="max-width: 680px;" data-reveal>
+      <span class="thanks-emoji">❤️</span>
+      <h2 class="thanks-heading">TERIMA KASIH SUDAH MENEMUKAN INI</h2>
+      <p class="thanks-desc">
+        Portal ini dibuat dengan sepenuh hati untuk pelayanan publik yang lebih baik. Kalau nemu bug, anggap aja <em>fitur eksklusif.</em> 😁
+      </p>
+
+      <div class="cheat-hint-wrap">
+        <button id="secret-emoji-btn" type="button" class="secret-emoji-btn" aria-label="Cheat Code Trigger">🤫</button>
+        <span>Husshhh ada 1 cheat code lagi buat trigger easter egg</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // 1. Cursor Hacker Aura + Interactive Matrix Rain
+    const cursorGlow = document.getElementById('cursor-glow');
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let auraX = -9999;
+    let auraY = -9999;
+
+    if (cursorGlow && window.matchMedia('(pointer: fine)').matches) {
+      document.addEventListener('mousemove', (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        cursorGlow.style.opacity = '1';
+      });
+
+      document.addEventListener('mouseleave', () => {
+        cursorGlow.style.opacity = '0';
+      });
+
+      const animateAura = () => {
+        auraX += (pointerX - auraX) * 0.18;
+        auraY += (pointerY - auraY) * 0.18;
+        cursorGlow.style.transform = `translate(${auraX}px, ${auraY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(animateAura);
+      };
+      requestAnimationFrame(animateAura);
+    }
+
+    // 2. Matrix Rain (bereaksi saat kursor lewat di dekatnya)
+    const canvas = document.getElementById('matrix-bg') as HTMLCanvasElement | null;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const chars = '01アイウエオカキクケコサシスセソタチツテト#$%&*+=-<>[]{}';
+      const fontSize = 15;
+      let columns = 0;
+      let drops: number[] = [];
+      let lastWidth = 0;
+
+      const resize = () => {
+        const parent = canvas.parentElement;
+        const nextWidth = parent ? parent.clientWidth : window.innerWidth;
+        const nextHeight = parent ? parent.clientHeight : window.innerHeight;
+
+        // Di HP, klik/scroll sering memicu resize tinggi (address bar), jadi hanya reset jika lebar berubah
+        if (nextWidth === lastWidth && drops.length > 0) {
+          return;
+        }
+
+        lastWidth = nextWidth;
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -40));
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      const draw = () => {
+        if (!ctx) return;
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = `${fontSize}px monospace`;
+        const rect = canvas.getBoundingClientRect();
+        const relX = pointerX - rect.left;
+        const relY = pointerY - rect.top;
+
+        const isKonslet = document.body.classList.contains('short-circuit-mode');
+
+        for (let i = 0; i < drops.length; i++) {
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          const dist = Math.hypot(x - relX, y - relY);
+
+          if (isKonslet) {
+            ctx.fillStyle = Math.random() > 0.45 ? '#ff2a6d' : '#fbbf24';
+          } else if (dist < 110) {
+            ctx.fillStyle = dist < 55 ? '#fbbf24' : '#00f5d4';
+          } else {
+            const isBright = Math.random() > 0.92;
+            ctx.fillStyle = isBright ? '#a7f3d0' : '#10b981';
+          }
+
+          ctx.fillText(text, x, y);
+
+          if (y > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i] += isKonslet ? 2.2 : dist < 90 ? 1.35 : 1;
+        }
+      };
+
+      setInterval(draw, 48);
+    }
+
+    // 3. 3D Tilt + Spotlight Kursor pada Kartu Developer
+    document.querySelectorAll<HTMLElement>('.dev-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+
+        const rotateY = ((x / rect.width) - 0.5) * 8;
+        const rotateX = ((y / rect.height) - 0.5) * -8;
+        card.style.transform = `perspective(800px) translateY(-6px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // 4. 3D Scroll Reveal & Hero Depth Parallax
+    const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+      );
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    const heroSection = document.querySelector<HTMLElement>('.hero-secret');
+    const heroContent = document.querySelector<HTMLElement>('.hero-content');
+    if (heroSection && heroContent && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.addEventListener(
+        'scroll',
+        () => {
+          const rect = heroSection.getBoundingClientRect();
+          const progress = Math.min(Math.max(-rect.top / (rect.height * 0.85), 0), 1);
+          const scale = 1 - progress * 0.12;
+          const rotateX = progress * 14;
+          const translateY = progress * 48;
+          heroContent.style.transform = `perspective(1200px) translateY(${translateY}px) rotateX(${rotateX}deg) scale(${scale})`;
+          heroContent.style.opacity = `${1 - progress * 0.85}`;
+        },
+        { passive: true }
+      );
+    }
+
+    // 5. Kode Rahasia (Bawah, Bawah, Kiri, Kanan, Atas, Bawah) -> TV Mati -> 5 Detik Gelap -> Video Suara Keras -> Kembali ke Web
+    const SECRET_SEQUENCE = [
+      'ArrowDown',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+    ];
+    let keyBuffer: string[] = [];
+    let isSecretRunning = false;
+    let videoTimer: number | undefined;
+
+    const crtOverlay = document.getElementById('crt-blackout');
+    const secretVideo = document.getElementById('secret-video') as HTMLVideoElement | null;
+    const unmuteBtn = document.getElementById('unmute-fallback-btn');
+
+    const closeSecretOverlay = () => {
+      clearTimeout(videoTimer);
+      if (secretVideo) {
+        secretVideo.pause();
+        secretVideo.currentTime = 0;
+        secretVideo.classList.remove('is-playing');
+      }
+      if (unmuteBtn) {
+        unmuteBtn.classList.remove('is-visible');
+      }
+      if (crtOverlay) {
+        crtOverlay.classList.remove('is-shutting-down', 'is-active');
+        crtOverlay.setAttribute('aria-hidden', 'true');
+      }
+      isSecretRunning = false;
+      keyBuffer = [];
+    };
+
+    const triggerSecretSequence = () => {
+      if (isSecretRunning || !crtOverlay || !secretVideo) return;
+      isSecretRunning = true;
+
+      // Unlock media element saat masih di dalam event interaksi pengguna
+      secretVideo.muted = false;
+      secretVideo.volume = 1.0;
+      secretVideo.currentTime = 0;
+      const unlockPromise = secretVideo.play();
+      if (unlockPromise !== undefined) {
+        unlockPromise
+          .then(() => {
+            secretVideo.pause();
+            secretVideo.currentTime = 0;
+          })
+          .catch(() => {});
+      }
+
+      // Mulai animasi TV CRT mati
+      crtOverlay.classList.add('is-active', 'is-shutting-down');
+      crtOverlay.setAttribute('aria-hidden', 'false');
+
+      // Setelah 5 detik gelap total, putar video dengan suara keras
+      videoTimer = window.setTimeout(() => {
+        secretVideo.classList.add('is-playing');
+        secretVideo.muted = false;
+        secretVideo.volume = 1.0;
+        secretVideo.currentTime = 0;
+        secretVideo.play().catch(() => {
+          // Jika browser memblokir autoplay bersuara, putar muted agar video tetap tampil + tombol nyalakan suara
+          secretVideo.muted = true;
+          secretVideo.play().catch(() => {
+            secretVideo.controls = true;
+          });
+          if (unmuteBtn) {
+            unmuteBtn.classList.add('is-visible');
+          }
+        });
+      }, 5000);
+    };
+
+    if (unmuteBtn && secretVideo) {
+      unmuteBtn.addEventListener('click', () => {
+        secretVideo.muted = false;
+        secretVideo.volume = 1.0;
+        secretVideo.play().catch(() => {});
+        unmuteBtn.classList.remove('is-visible');
+      });
+    }
+
+    if (secretVideo && crtOverlay) {
+      secretVideo.addEventListener('ended', closeSecretOverlay);
+    }
+
+    const handleSecretInput = (key: string) => {
+      if (isSecretRunning) return;
+      keyBuffer.push(key);
+      if (keyBuffer.length > SECRET_SEQUENCE.length) {
+        keyBuffer.shift();
+      }
+      if (
+        keyBuffer.length === SECRET_SEQUENCE.length &&
+        keyBuffer.every((k, idx) => k === SECRET_SEQUENCE[idx])
+      ) {
+        keyBuffer = [];
+        triggerSecretSequence();
+      }
+    };
+
+    // Input Keyboard (Laptop/PC)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isSecretRunning) {
+        closeSecretOverlay();
+        return;
+      }
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        handleSecretInput(e.key);
+      }
+    });
+
+    // Input Swipe Gesture (Android / Layar Sentuh) di seluruh halaman
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!e.changedTouches.length) return;
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'touchend',
+      (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 45) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          handleSecretInput(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+        } else {
+          handleSecretInput(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+        }
+      },
+      { passive: true }
+    );
+
+    // 6. Trigger Emoji untuk HP/Android (3x tap -> kiri -> klik lagi -> kanan -> klik lagi -> tengah -> klik lagi -> putar video)
+    const secretEmojiBtn = document.getElementById('secret-emoji-btn');
+    let emojiStep = 0;
+
+    if (secretEmojiBtn) {
+      secretEmojiBtn.addEventListener('click', () => {
+        if (isSecretRunning) return;
+        emojiStep++;
+
+        if (emojiStep === 3) {
+          secretEmojiBtn.classList.remove('pos-right', 'pos-center');
+          secretEmojiBtn.classList.add('pos-left');
+        } else if (emojiStep === 4) {
+          secretEmojiBtn.classList.remove('pos-left', 'pos-center');
+          secretEmojiBtn.classList.add('pos-right');
+        } else if (emojiStep === 5) {
+          secretEmojiBtn.classList.remove('pos-left', 'pos-right');
+          secretEmojiBtn.classList.add('pos-center');
+        } else if (emojiStep >= 6) {
+          secretEmojiBtn.classList.remove('pos-left', 'pos-right', 'pos-center');
+          emojiStep = 0;
+          triggerSecretSequence();
+        }
+      });
+    }
+
+    // 7. Bonus HP: Goyangkan HP (Shake) -> Seluruh Web Error / Konslet
+    let isKonsletActive = false;
+    let konsletTimer: number | undefined;
+    let lastAccelX: number | null = null;
+    let lastAccelY: number | null = null;
+    let lastAccelZ: number | null = null;
+    let lastShakeTime = 0;
+
+    const triggerShortCircuit = () => {
+      if (isKonsletActive || isSecretRunning) return;
+      isKonsletActive = true;
+      document.body.classList.add('short-circuit-mode');
+      navigator.vibrate?.([80, 40, 120, 40, 160]);
+
+      clearTimeout(konsletTimer);
+      konsletTimer = window.setTimeout(() => {
+        document.body.classList.remove('short-circuit-mode');
+        isKonsletActive = false;
+      }, 4000);
+    };
+
+    const handleDeviceMotion = (e: DeviceMotionEvent) => {
+      const acc = e.accelerationIncludingGravity || e.acceleration;
+      if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+
+      const now = Date.now();
+      if (lastAccelX !== null && lastAccelY !== null && lastAccelZ !== null) {
+        const delta =
+          Math.abs(acc.x - lastAccelX) +
+          Math.abs(acc.y - lastAccelY) +
+          Math.abs(acc.z - lastAccelZ);
+
+        if (delta > 28 && now - lastShakeTime > 1200) {
+          lastShakeTime = now;
+          triggerShortCircuit();
+        }
+      }
+
+      lastAccelX = acc.x;
+      lastAccelY = acc.y;
+      lastAccelZ = acc.z;
+    };
+
+    if ('DeviceMotionEvent' in window) {
+      const DME = window.DeviceMotionEvent as unknown as {
+        requestPermission?: () => Promise<'granted' | 'denied'>;
+      };
+
+      if (typeof DME.requestPermission === 'function') {
+        const askMotion = () => {
+          DME.requestPermission?.()
+            .then((res) => {
+              if (res === 'granted') {
+                window.addEventListener('devicemotion', handleDeviceMotion);
+              }
+            })
+            .catch(() => {});
+          document.removeEventListener('touchend', askMotion);
+        };
+        document.addEventListener('touchend', askMotion, { once: true });
+      } else {
+        window.addEventListener('devicemotion', handleDeviceMotion);
+      }
+    }
+  </script>
+</BaseLayout>
