@@ -896,7 +896,7 @@ const developers = await getDevelopersList();
       position: relative;
       border: 1px solid rgba(251, 191, 36, 0.28);
       border-radius: 24px;
-      padding: 18px;
+      padding: 10px;
       background:
         radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.14), transparent 42%),
         radial-gradient(circle at 100% 100%, rgba(251, 191, 36, 0.12), transparent 42%),
@@ -916,7 +916,7 @@ const developers = await getDevelopersList();
     :global(.gallery-box)::before { left: 0; background: linear-gradient(90deg, rgba(7, 11, 20, 0.92), transparent); }
     :global(.gallery-box)::after { right: 0; background: linear-gradient(-90deg, rgba(7, 11, 20, 0.92), transparent); }
     :global(.gallery-row) { overflow: hidden; }
-    :global(.gallery-row + .gallery-row) { margin-top: 14px; }
+    :global(.gallery-row + .gallery-row) { margin-top: 8px; }
     :global(.gallery-track) {
       display: flex;
       width: max-content;
@@ -939,17 +939,17 @@ const developers = await getDevelopersList();
     :global(.gallery-tile) {
       position: relative;
       flex: 0 0 auto;
-      width: calc((100cqw - 36px - 70px) / 6);
+      width: calc((100cqw - 20px - 40px) / 6);
       aspect-ratio: 4 / 3;
-      margin-right: 14px;
-      border-radius: 14px;
+      margin-right: 8px;
+      border-radius: 10px;
       overflow: hidden;
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: #0b1220;
     }
     @media (max-width: 767px) {
-      :global(.gallery-tile) { width: calc((100cqw - 36px - 28px) / 3); }
+      :global(.gallery-tile) { width: calc((100cqw - 20px - 16px) / 3); }
       :global(.gallery-box)::before, :global(.gallery-box)::after { width: 40px; }
     }
     :global(.gallery-tile img) {
