@@ -92,6 +92,26 @@ const settingFields = [
     .gallery-thumb { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; border:1px solid var(--line); display:block; background:#0b1220; }
     .gallery-grid-admin { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
     .gallery-grid-admin .card { margin-bottom:0; }
+    .admin-tabs {
+      position: sticky; top: 10px; z-index: 40;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+      padding: 8px; margin: 18px 0 6px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.4);
+    }
+    .admin-tab {
+      background: transparent; color: var(--muted);
+      border: 1px solid transparent; border-radius: 11px;
+      padding: 12px 6px; font-size: 14px; line-height: 1.3;
+      transition: all .2s ease;
+    }
+    .admin-tab .tab-icon { display:block; font-size: 20px; margin-bottom: 3px; }
+    .admin-tab.active {
+      background: linear-gradient(135deg, rgba(16,185,129,.28), rgba(251,191,36,.2));
+      color: #ffffff; border-color: rgba(52,211,153,.55);
+    }
+    .tab-panel > h2:first-child { margin-top: 20px; }
     .hidden { display:none !important; }
     a { color: var(--gold); }
   </style>
@@ -118,12 +138,22 @@ const settingFields = [
         <button class="btn-ghost" id="reload-btn" type="button">Muat ulang data</button>
       </div>
 
+      <nav class="admin-tabs" aria-label="Menu admin">
+        <button class="admin-tab active" type="button" data-tab="profil"><span class="tab-icon">👥</span>Profil Developer</button>
+        <button class="admin-tab" type="button" data-tab="galeri"><span class="tab-icon">📸</span>Galeri</button>
+        <button class="admin-tab" type="button" data-tab="teks"><span class="tab-icon">📝</span>Teks &amp; Sistem</button>
+      </nav>
+
+      <section class="tab-panel" id="tab-profil">
       <h2>👥 Kartu Developer</h2>
       <div id="dev-list"></div>
       <div class="actions">
         <button class="btn-gold" id="add-dev-btn" type="button">+ Tambah Developer</button>
       </div>
 
+      </section>
+
+      <section class="tab-panel hidden" id="tab-galeri">
       <h2>📸 Galeri Kegiatan</h2>
       <div class="card">
         <strong>Upload hasil kegiatan</strong>
@@ -147,7 +177,11 @@ const settingFields = [
       </div>
       <div id="gallery-list" class="gallery-grid-admin"></div>
 
-      <h2>📝 Teks Halaman</h2>
+      </section>
+
+      <section class="tab-panel hidden" id="tab-teks">
+      <h2>📝 Teks Halaman &amp; Sistem</h2>
+      <p class="sub">Judul, subjudul, fakta, dan teks lain di halaman utama. Ubah lalu klik Simpan Semua Teks di paling bawah.</p>
       {settingFields.map((group) => (
         <div class="card">
           <strong>{group.group}</strong>
@@ -166,6 +200,7 @@ const settingFields = [
       <div class="actions">
         <button class="btn-primary" id="save-settings-btn" type="button">Simpan Semua Teks</button>
       </div>
+      </section>
     </div>
   </div>
   <div id="toast"></div>
@@ -436,6 +471,23 @@ const settingFields = [
       $('#panel').classList.remove('hidden');
       await loadAll();
     }
+
+    function showTab(name) {
+      const valid = ['profil', 'galeri', 'teks'];
+      if (!valid.includes(name)) name = 'profil';
+      $$('.admin-tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === name));
+      valid.forEach((key) => {
+        const panel = $('#tab-' + key);
+        if (panel) panel.classList.toggle('hidden', key !== name);
+      });
+      sessionStorage.setItem('easteregg-admin-tab', name);
+      history.replaceState(null, '', '#' + name);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    $$('.admin-tab').forEach((btn) => {
+      btn.addEventListener('click', () => showTab(btn.dataset.tab));
+    });
+    showTab(location.hash.replace('#', '') || sessionStorage.getItem('easteregg-admin-tab') || 'profil');
 
     $('#login-btn').addEventListener('click', async () => {
       password = $('#password').value;
