@@ -1,0 +1,303 @@
+---
+// Halaman admin untuk mengedit komponen halaman tim developer.
+// Data disimpan ke Turso lewat Cloudflare Pages Functions di /api/*.
+const settingFields = [
+  { group: 'Hero (bagian atas)', fields: [
+    { key: 'hero_pill', label: 'Label kecil (pill)', def: 'SECRET PAGE UNLOCKED' },
+    { key: 'hero_title', label: 'Judul besar', def: 'WHOOPS!' },
+    { key: 'hero_subtitle', label: 'Subjudul', def: 'YOU FOUND AN EASTER EGG 🥚' },
+    { key: 'hero_desc', label: 'Deskripsi hero (baris baru = ganti baris)', def: 'Selamat! Kamu menemukan halaman rahasia ini.\nKenalkan tim Developer yang membangun web anda dari nol.', area: true },
+  ]},
+  { group: 'Section Tim (The Makers)', fields: [
+    { key: 'makers_eyebrow', label: 'Eyebrow', def: 'THE MAKERS' },
+    { key: 'makers_heading', label: 'Judul section', def: 'TIM DI BALIK LAYAR' },
+    { key: 'makers_sub', label: 'Subjudul section', def: 'Orang-orang yang rela begadang, overdosis americano, dan debugging tanpa henti.', area: true },
+  ]},
+  { group: 'Section Fakta (By The Numbers)', fields: [
+    { key: 'facts_eyebrow', label: 'Eyebrow', def: 'BY THE NUMBERS' },
+    { key: 'facts_heading', label: 'Judul section', def: 'FAKTA PEMBANGUNAN PORTAL' },
+    { key: 'fact1_icon', label: 'Fakta 1 — ikon/emoji', def: '⌨️' },
+    { key: 'fact1_value', label: 'Fakta 1 — nilai', def: '1000+' },
+    { key: 'fact1_label', label: 'Fakta 1 — label', def: 'JAM CODING' },
+    { key: 'fact2_icon', label: 'Fakta 2 — ikon/emoji', def: '☕' },
+    { key: 'fact2_value', label: 'Fakta 2 — nilai', def: '∞' },
+    { key: 'fact2_label', label: 'Fakta 2 — label', def: 'GELAS KOPI' },
+    { key: 'fact3_icon', label: 'Fakta 3 — ikon/emoji', def: '🐛' },
+    { key: 'fact3_value', label: 'Fakta 3 — nilai', def: '999' },
+    { key: 'fact3_label', label: 'Fakta 3 — label', def: 'BUG DIPERBAIKI' },
+    { key: 'fact4_icon', label: 'Fakta 4 — ikon/emoji', def: '🚀' },
+    { key: 'fact4_value', label: 'Fakta 4 — nilai', def: '1' },
+    { key: 'fact4_label', label: 'Fakta 4 — label', def: 'PORTAL KEREN' },
+  ]},
+  { group: 'Section Penutup (Terima Kasih)', fields: [
+    { key: 'thanks_emoji', label: 'Emoji', def: '❤️' },
+    { key: 'thanks_heading', label: 'Judul', def: 'TERIMA KASIH SUDAH MENEMUKAN INI' },
+    { key: 'thanks_desc', label: 'Deskripsi', def: 'Portal ini dibuat dengan sepenuh hati untuk pelayanan publik yang lebih baik. Kalau nemu bug, anggap aja fitur eksklusif. 😁', area: true },
+    { key: 'cheat_hint', label: 'Teks petunjuk cheat code', def: 'Husshhh ada 1 cheat code lagi buat trigger easter egg' },
+  ]},
+];
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Easter Egg Team Developer</title>
+  <style>
+    :root { --bg:#070b14; --surface:#0f172a; --line:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; --gold:#fbbf24; --danger:#ef4444; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 80px; }
+    h1 { font-size: 26px; margin: 0 0 4px; }
+    h2 { font-size: 19px; margin: 34px 0 12px; color: var(--gold); }
+    .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; line-height: 1.55; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    label { display:block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+    input, textarea { width:100%; background:#0b1220; border:1px solid var(--line); border-radius:9px; color:var(--text); padding:10px 12px; font: inherit; font-size: 15px; }
+    textarea { min-height: 74px; resize: vertical; }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    button { font: inherit; font-weight: 700; border:0; border-radius: 9px; padding: 11px 18px; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #04150d; }
+    .btn-gold { background: var(--gold); color: #1a1200; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .dev-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .dev-head strong { font-size: 16px; }
+    .badge { font-size: 12px; color: var(--muted); border:1px solid var(--line); padding: 3px 9px; border-radius: 999px; }
+    #toast { position: fixed; left:50%; bottom: 24px; transform: translateX(-50%) translateY(80px); background:#052e1d; color:#a7f3d0; border:1px solid var(--accent); padding: 12px 20px; border-radius: 999px; font-weight:700; transition: transform .3s; z-index: 50; max-width: 92vw; text-align:center; }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.error { background:#2e0505; color:#fecaca; border-color: var(--danger); }
+    .hidden { display:none !important; }
+    a { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🥚 Admin Easter Egg</h1>
+    <p class="sub">Edit komponen halaman tim developer di sini. Perubahan tersimpan ke database Turso dan langsung tampil di halaman utama tanpa deploy ulang. <a href="/" target="_blank" rel="noopener">Lihat halaman utama ↗</a></p>
+
+    <!-- Login -->
+    <div id="login-box" class="card">
+      <label for="password">Password admin</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password admin" />
+      <div class="actions">
+        <button class="btn-primary" id="login-btn" type="button">Masuk</button>
+      </div>
+      <p class="sub" style="margin:14px 0 0">Password diatur lewat environment variable <code>ADMIN_PASSWORD</code> di Cloudflare Pages.</p>
+    </div>
+
+    <!-- Panel -->
+    <div id="panel" class="hidden">
+      <div class="actions" style="margin:0 0 6px">
+        <button class="btn-ghost" id="logout-btn" type="button">Keluar</button>
+        <button class="btn-ghost" id="reload-btn" type="button">Muat ulang data</button>
+      </div>
+
+      <h2>👥 Kartu Developer</h2>
+      <div id="dev-list"></div>
+      <div class="actions">
+        <button class="btn-gold" id="add-dev-btn" type="button">+ Tambah Developer</button>
+      </div>
+
+      <h2>📝 Teks Halaman</h2>
+      {settingFields.map((group) => (
+        <div class="card">
+          <strong>{group.group}</strong>
+          {group.fields.map((f) => (
+            <>
+              <label for={`set-${f.key}`}>{f.label}</label>
+              {f.area ? (
+                <textarea id={`set-${f.key}`} data-setting={f.key} data-default={f.def}></textarea>
+              ) : (
+                <input id={`set-${f.key}`} data-setting={f.key} data-default={f.def} />
+              )}
+            </>
+          ))}
+        </div>
+      ))}
+      <div class="actions">
+        <button class="btn-primary" id="save-settings-btn" type="button">Simpan Semua Teks</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script is:inline>
+    const $ = (s, el) => (el || document).querySelector(s);
+    const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+    let password = sessionStorage.getItem('easteregg-admin-password') || '';
+
+    function toast(msg, isError) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.className = 'show' + (isError ? ' error' : '');
+      setTimeout(() => { t.className = ''; }, 3400);
+    }
+
+    async function api(path, options) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': password, ...(options && options.headers) },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    function devCard(dev) {
+      const isNew = !dev.id;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.devId = dev.id || '';
+      card.innerHTML = `
+        <div class="dev-head">
+          <strong>${esc(dev.nama || 'Developer baru')}</strong>
+          <span class="badge">${isNew ? 'baru' : 'ID ' + dev.id}</span>
+        </div>
+        <div class="row">
+          <div><label>Nama *</label><input data-f="nama" value="${esc(dev.nama)}" /></div>
+          <div><label>Role *</label><input data-f="role" value="${esc(dev.role)}" /></div>
+        </div>
+        <label>Bio *</label>
+        <textarea data-f="bio">${esc(dev.bio)}</textarea>
+        <label>URL foto (kosongkan untuk avatar inisial otomatis)</label>
+        <input data-f="foto" value="${esc(dev.foto || '')}" placeholder="https://..." />
+        <label>Fun facts (satu per baris)</label>
+        <textarea data-f="funFacts">${esc((dev.funFacts || []).join('\n'))}</textarea>
+        <div class="row">
+          <div><label>Instagram (URL)</label><input data-f="ig" value="${esc(dev.ig || '')}" /></div>
+          <div><label>TikTok (URL)</label><input data-f="tiktok" value="${esc(dev.tiktok || '')}" /></div>
+        </div>
+        <div class="row">
+          <div><label>WhatsApp (URL)</label><input data-f="wa" value="${esc(dev.wa || '')}" /></div>
+          <div><label>Urutan tampil (kecil = duluan)</label><input data-f="urutan" type="number" value="${esc(dev.urutan ?? 0)}" /></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" type="button" data-act="save">${isNew ? 'Tambahkan' : 'Simpan Perubahan'}</button>
+          ${isNew ? '<button class="btn-ghost" type="button" data-act="cancel">Batal</button>' : '<button class="btn-danger" type="button" data-act="delete">Hapus</button>'}
+        </div>`;
+      card.querySelector('[data-act="save"]').addEventListener('click', () => saveDev(card));
+      const cancelBtn = card.querySelector('[data-act="cancel"]');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => card.remove());
+      const delBtn = card.querySelector('[data-act="delete"]');
+      if (delBtn) delBtn.addEventListener('click', () => deleteDev(card));
+      return card;
+    }
+
+    async function saveDev(card) {
+      const get = (f) => card.querySelector(`[data-f="${f}"]`).value.trim();
+      const payload = {
+        nama: get('nama'), role: get('role'), bio: get('bio'),
+        foto: get('foto'), ig: get('ig'), tiktok: get('tiktok'), wa: get('wa'),
+        urutan: Number(get('urutan')) || 0,
+        funFacts: get('funFacts').split('\n').map((s) => s.trim()).filter(Boolean),
+      };
+      if (!payload.nama || !payload.role || !payload.bio) {
+        toast('Nama, role, dan bio wajib diisi.', true);
+        return;
+      }
+      try {
+        if (card.dataset.devId) {
+          await api('/api/developers', { method: 'PUT', body: JSON.stringify({ id: Number(card.dataset.devId), ...payload }) });
+          toast('✅ ' + payload.nama + ' tersimpan.');
+        } else {
+          await api('/api/developers', { method: 'POST', body: JSON.stringify(payload) });
+          toast('✅ ' + payload.nama + ' ditambahkan.');
+        }
+        await loadAll();
+      } catch (err) {
+        toast('Gagal menyimpan: ' + err.message, true);
+      }
+    }
+
+    async function deleteDev(card) {
+      const nama = card.querySelector('[data-f="nama"]').value;
+      if (!confirm('Hapus developer "' + nama + '"? Tindakan ini tidak bisa dibatalkan.')) return;
+      try {
+        await api('/api/developers?id=' + card.dataset.devId, { method: 'DELETE' });
+        toast('🗑️ ' + nama + ' dihapus.');
+        await loadAll();
+      } catch (err) {
+        toast('Gagal menghapus: ' + err.message, true);
+      }
+    }
+
+    async function loadAll() {
+      const [devData, setData] = await Promise.all([
+        api('/api/developers'),
+        api('/api/settings'),
+      ]);
+      const list = $('#dev-list');
+      list.innerHTML = '';
+      (devData.developers || []).forEach((dev) => list.appendChild(devCard(dev)));
+      if (!devData.developers || devData.developers.length === 0) {
+        list.innerHTML = '<div class="card">Belum ada data developer di database. Halaman utama masih menampilkan data bawaan. Klik "+ Tambah Developer" untuk mulai mengisi.</div>';
+      }
+      $$('[data-setting]').forEach((input) => {
+        const saved = setData.settings ? setData.settings[input.dataset.setting] : undefined;
+        input.value = saved !== undefined && saved !== '' ? saved : input.dataset.default;
+      });
+    }
+
+    async function enterPanel() {
+      $('#login-box').classList.add('hidden');
+      $('#panel').classList.remove('hidden');
+      await loadAll();
+    }
+
+    $('#login-btn').addEventListener('click', async () => {
+      password = $('#password').value;
+      try {
+        await api('/api/login', { method: 'POST', body: '{}' });
+        sessionStorage.setItem('easteregg-admin-password', password);
+        toast('Selamat datang, admin! 🥚');
+        await enterPanel();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+    $('#password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('#login-btn').click();
+    });
+    $('#logout-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('easteregg-admin-password');
+      location.reload();
+    });
+    $('#reload-btn').addEventListener('click', () => loadAll().then(() => toast('Data dimuat ulang.')));
+    $('#add-dev-btn').addEventListener('click', () => {
+      const list = $('#dev-list');
+      const emptyNote = list.querySelector('.card:not([data-dev-id])');
+      if (emptyNote && !list.querySelector('[data-dev-id]')) list.innerHTML = '';
+      const card = devCard({ nama: '', role: '', bio: '', funFacts: [], urutan: $$('#dev-list .card').length + 1 });
+      list.appendChild(card);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.querySelector('[data-f="nama"]').focus();
+    });
+    $('#save-settings-btn').addEventListener('click', async () => {
+      const settings = {};
+      $$('[data-setting]').forEach((input) => { settings[input.dataset.setting] = input.value; });
+      try {
+        await api('/api/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+        toast('✅ Semua teks halaman tersimpan.');
+      } catch (err) {
+        toast('Gagal menyimpan teks: ' + err.message, true);
+      }
+    });
+
+    if (password) {
+      api('/api/login', { method: 'POST', body: '{}' })
+        .then(enterPanel)
+        .catch(() => sessionStorage.removeItem('easteregg-admin-password'));
+    }
+  </script>
+</body>
+</html>

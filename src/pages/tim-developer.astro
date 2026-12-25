@@ -1066,16 +1066,13 @@ const developers = await getDevelopersList();
     <div class="hero-content">
       <div class="unlocked-pill">
         <span class="unlocked-dot"></span>
-        <span>SECRET PAGE UNLOCKED</span>
+        <span data-setting="hero_pill">SECRET PAGE UNLOCKED</span>
       </div>
 
-      <h1 class="whoops-title" data-text="WHOOPS!">WHOOPS!</h1>
-      <div class="easter-subtitle">YOU FOUND AN EASTER EGG 🥚</div>
+      <h1 class="whoops-title" data-text="WHOOPS!" data-setting="hero_title">WHOOPS!</h1>
+      <div class="easter-subtitle" data-setting="hero_subtitle">YOU FOUND AN EASTER EGG 🥚</div>
 
-      <p class="hero-desc">
-        Selamat! Kamu menemukan halaman rahasia ini.<br />
-        Kenalkan tim <strong class="text-white fw-extrabold">Developer</strong> yang membangun web anda dari nol.
-      </p>
+      <p class="hero-desc" data-setting="hero_desc">Selamat! Kamu menemukan halaman rahasia ini.<br />Kenalkan tim <strong class="text-white fw-extrabold">Developer</strong> yang membangun web anda dari nol.</p>
 
       <a href="#makers" class="scroll-indicator">
         <span>SCROLL KE BAWAH</span>
@@ -1088,14 +1085,12 @@ const developers = await getDevelopersList();
   <section id="makers" class="makers-section">
     <div class="container text-center" style="max-width: 1360px;">
       <div data-reveal>
-        <div class="section-eyebrow">THE MAKERS</div>
-        <h2 class="makers-heading">TIM DI BALIK LAYAR</h2>
-        <p class="makers-sub">
-          Orang-orang yang rela begadang, overdosis americano, dan debugging tanpa henti.
-        </p>
+        <div class="section-eyebrow" data-setting="makers_eyebrow">THE MAKERS</div>
+        <h2 class="makers-heading" data-setting="makers_heading">TIM DI BALIK LAYAR</h2>
+<p class="makers-sub" data-setting="makers_sub">Orang-orang yang rela begadang, overdosis americano, dan debugging tanpa henti.</p>
       </div>
 
-      <div class="dev-grid">
+      <div class="dev-grid" id="dev-grid">
         {developers.map((dev, index) => (
           <div data-reveal style={`--reveal-delay: ${index * 90}ms;`}>
             <div class="dev-card text-center">
@@ -1168,37 +1163,37 @@ const developers = await getDevelopersList();
   <section class="facts-section text-center">
     <div class="container" style="max-width: 920px;">
       <div data-reveal>
-        <div class="facts-eyebrow">BY THE NUMBERS</div>
-        <h2 class="facts-heading">FAKTA PEMBANGUNAN PORTAL</h2>
+        <div class="facts-eyebrow" data-setting="facts_eyebrow">BY THE NUMBERS</div>
+        <h2 class="facts-heading" data-setting="facts_heading">FAKTA PEMBANGUNAN PORTAL</h2>
       </div>
 
       <div class="row g-3 justify-content-center">
         <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 0ms;">
           <div class="fact-card">
-            <span class="fact-icon">⌨️</span>
-            <div class="fact-value">1000+</div>
-            <div class="fact-label">JAM CODING</div>
+            <span class="fact-icon" data-setting="fact1_icon">⌨️</span>
+            <div class="fact-value" data-setting="fact1_value">1000+</div>
+            <div class="fact-label" data-setting="fact1_label">JAM CODING</div>
           </div>
         </div>
         <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 90ms;">
           <div class="fact-card">
-            <span class="fact-icon">☕</span>
-            <div class="fact-value">&infin;</div>
-            <div class="fact-label">GELAS KOPI</div>
+            <span class="fact-icon" data-setting="fact2_icon">☕</span>
+            <div class="fact-value" data-setting="fact2_value">&infin;</div>
+            <div class="fact-label" data-setting="fact2_label">GELAS KOPI</div>
           </div>
         </div>
         <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 180ms;">
           <div class="fact-card">
-            <span class="fact-icon">🐛</span>
-            <div class="fact-value">999</div>
-            <div class="fact-label">BUG DIPERBAIKI</div>
+            <span class="fact-icon" data-setting="fact3_icon">🐛</span>
+            <div class="fact-value" data-setting="fact3_value">999</div>
+            <div class="fact-label" data-setting="fact3_label">BUG DIPERBAIKI</div>
           </div>
         </div>
         <div class="col-6 col-md-3" data-reveal style="--reveal-delay: 270ms;">
           <div class="fact-card">
-            <span class="fact-icon">🚀</span>
-            <div class="fact-value">1</div>
-            <div class="fact-label">PORTAL KEREN</div>
+            <span class="fact-icon" data-setting="fact4_icon">🚀</span>
+            <div class="fact-value" data-setting="fact4_value">1</div>
+            <div class="fact-label" data-setting="fact4_label">PORTAL KEREN</div>
           </div>
         </div>
       </div>
@@ -1208,15 +1203,13 @@ const developers = await getDevelopersList();
   <!-- SECTION 4: TERIMA KASIH SUDAH MENEMUKAN INI -->
   <section class="thanks-section text-center">
     <div class="container" style="max-width: 680px;" data-reveal>
-      <span class="thanks-emoji">❤️</span>
-      <h2 class="thanks-heading">TERIMA KASIH SUDAH MENEMUKAN INI</h2>
-      <p class="thanks-desc">
-        Portal ini dibuat dengan sepenuh hati untuk pelayanan publik yang lebih baik. Kalau nemu bug, anggap aja <em>fitur eksklusif.</em> 😁
-      </p>
+      <span class="thanks-emoji" data-setting="thanks_emoji">❤️</span>
+      <h2 class="thanks-heading" data-setting="thanks_heading">TERIMA KASIH SUDAH MENEMUKAN INI</h2>
+<p class="thanks-desc" data-setting="thanks_desc">Portal ini dibuat dengan sepenuh hati untuk pelayanan publik yang lebih baik. Kalau nemu bug, anggap aja <em>fitur eksklusif.</em> 😁</p>
 
       <div class="cheat-hint-wrap">
         <button id="secret-emoji-btn" type="button" class="secret-emoji-btn" aria-label="Cheat Code Trigger">🤫</button>
-        <span>Husshhh ada 1 cheat code lagi buat trigger easter egg</span>
+        <span data-setting="cheat_hint">Husshhh ada 1 cheat code lagi buat trigger easter egg</span>
       </div>
     </div>
   </section>
@@ -1610,5 +1603,51 @@ const developers = await getDevelopersList();
         window.addEventListener('devicemotion', handleDeviceMotion);
       }
     }
+  </script>
+
+  <script is:inline>
+    // Data live dari admin: teks halaman + kartu developer dari Turso lewat /api.
+    // Jika API tidak tersedia (mis. dibuka lokal tanpa Functions), tampilan bawaan tetap dipakai.
+    (function () {
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      fetch('/api/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        if (!data || !data.settings) return;
+        document.querySelectorAll('[data-setting]').forEach(function (el) {
+          var value = data.settings[el.getAttribute('data-setting')];
+          if (value === undefined || value === '') return;
+          el.innerHTML = esc(value).replace(/\n/g, '<br />');
+          if (el.hasAttribute('data-text')) el.setAttribute('data-text', value);
+        });
+      }).catch(function () {});
+
+      fetch('/api/developers').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        var grid = document.getElementById('dev-grid');
+        if (!grid || !data || !Array.isArray(data.developers) || data.developers.length === 0) return;
+        grid.innerHTML = data.developers.map(function (dev, index) {
+          var foto = dev.foto || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(dev.nama) + '&background=064e3b&color=fbbf24&size=200&bold=true');
+          var facts = (dev.funFacts || []).map(function (fact) {
+            return '<li><i class="bi bi-chevron-right"></i><span>' + esc(fact) + '</span></li>';
+          }).join('');
+          return '<div data-reveal class="is-visible" style="--reveal-delay: ' + (index * 90) + 'ms;">' +
+            '<div class="dev-card text-center">' +
+              '<div class="dev-avatar"><img src="' + esc(foto) + '" alt="' + esc(dev.nama) + '" style="object-position: center 20%;" /></div>' +
+              '<h3 class="dev-name">' + esc(dev.nama) + '</h3>' +
+              '<span class="dev-role">' + esc(dev.role) + '</span>' +
+              '<p class="dev-bio">' + esc(dev.bio) + '</p>' +
+              '<div class="fun-facts-box"><div class="fun-facts-title"><i class="bi bi-star-fill"></i><span>FUN FACTS</span></div>' +
+              '<ul class="fun-facts-list">' + facts + '</ul></div>' +
+              '<div class="dev-socials">' +
+                '<a href="' + esc(dev.ig || 'https://instagram.com/') + '" target="_blank" rel="noopener noreferrer" class="dev-social-btn" title="Instagram" aria-label="Instagram ' + esc(dev.nama) + '"><i class="bi bi-instagram"></i></a>' +
+                '<a href="' + esc(dev.tiktok || 'https://tiktok.com/') + '" target="_blank" rel="noopener noreferrer" class="dev-social-btn" title="TikTok" aria-label="TikTok ' + esc(dev.nama) + '"><i class="bi bi-tiktok"></i></a>' +
+                '<a href="' + esc(dev.wa || 'https://wa.me/') + '" target="_blank" rel="noopener noreferrer" class="dev-social-btn" title="WhatsApp" aria-label="WhatsApp ' + esc(dev.nama) + '"><i class="bi bi-whatsapp"></i></a>' +
+              '</div>' +
+            '</div></div>';
+        }).join('');
+      }).catch(function () {});
+    })();
   </script>
 </BaseLayout>

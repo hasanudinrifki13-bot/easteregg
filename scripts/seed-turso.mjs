@@ -104,6 +104,13 @@ async function main() {
     }
   }
 
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS page_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    )
+  `);
+
   const existing = await client.execute('SELECT COUNT(*) as total FROM developers');
   const total = Number(existing.rows[0]?.total ?? 0);
 
