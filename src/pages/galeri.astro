@@ -1,0 +1,212 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Galeri Kegiatan - Team Developer AMIK Taruna" showNav={false} showFooter={true}>
+  <style is:global>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&display=swap');
+    .galeri-page {
+      padding: 72px 20px 96px;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(251, 191, 36, 0.1), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.12), transparent 50%),
+        linear-gradient(180deg, #070b14 0%, #0b1324 45%, #070b14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .galeri-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #34d399;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .galeri-eyebrow::before, .galeri-eyebrow::after {
+      content: '';
+      width: 28px;
+      height: 1.5px;
+      background: rgba(52, 211, 153, 0.5);
+    }
+    .galeri-heading {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .galeri-sub {
+      max-width: 540px;
+      margin: 0 auto 14px;
+      color: #94a3b8;
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+    .galeri-count { color: #fbbf24; font-weight: 800; font-size: 0.9rem; margin-bottom: 40px; }
+    .galeri-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      text-align: left;
+    }
+    @media (min-width: 576px) { .galeri-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 992px) { .galeri-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1200px) { .galeri-grid { grid-template-columns: repeat(4, 1fr); } }
+    .galeri-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .galeri-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
+    }
+    .galeri-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #0b1220;
+    }
+    .galeri-body { padding: 16px 18px 18px; }
+    .galeri-title {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 6px;
+    }
+    .galeri-desc { color: #94a3b8; font-size: 0.9rem; line-height: 1.6; margin: 0; white-space: pre-line; }
+    .galeri-empty {
+      border: 1.5px dashed rgba(52, 211, 153, 0.4);
+      border-radius: 18px;
+      padding: 44px 24px;
+      color: #94a3b8;
+      line-height: 1.7;
+      text-align: center;
+    }
+    .galeri-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 44px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      color: #34d399;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.22s ease;
+    }
+    .galeri-back:hover { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; transform: translateY(-2px); }
+    .galeri-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 6, 12, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .galeri-lightbox.open { display: flex; }
+    .galeri-lightbox img {
+      max-width: min(1100px, 96vw);
+      max-height: 80vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .galeri-lightbox-caption { color: #e2e8f0; margin-top: 16px; text-align: center; max-width: 720px; line-height: 1.6; }
+    .galeri-lightbox-caption strong { color: #fbbf24; display: block; font-size: 1.05rem; }
+  </style>
+
+  <section class="galeri-page">
+    <div class="container text-center" style="max-width: 1240px;">
+      <div class="galeri-eyebrow" data-setting="gallery_eyebrow">GALERI KEGIATAN</div>
+      <h1 class="galeri-heading" data-setting="gallery_heading">HASIL KEGIATAN KITA</h1>
+      <p class="galeri-sub" data-setting="gallery_sub">Dokumentasi kegiatan dan hasil karya tim selama membangun portal ini.</p>
+      <div class="galeri-count" id="galeri-count"></div>
+      <div class="galeri-grid" id="galeri-grid">
+        <div class="galeri-empty" style="grid-column: 1 / -1;">📸 Memuat foto kegiatan...</div>
+      </div>
+      <a class="galeri-back" href="/"><i class="bi bi-arrow-left"></i> Kembali ke Halaman Tim</a>
+    </div>
+  </section>
+
+  <div class="galeri-lightbox" id="galeri-lightbox" role="dialog" aria-label="Foto kegiatan ukuran besar">
+    <img id="galeri-lightbox-img" alt="" />
+    <div class="galeri-lightbox-caption">
+      <strong id="galeri-lightbox-title"></strong>
+      <span id="galeri-lightbox-desc"></span>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      fetch('/api/settings').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        if (!data || !data.settings) return;
+        document.querySelectorAll('[data-setting]').forEach(function (el) {
+          var value = data.settings[el.getAttribute('data-setting')];
+          if (value === undefined || value === '') return;
+          el.innerHTML = esc(value).replace(/\n/g, '<br />');
+        });
+      }).catch(function () {});
+
+      fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        var grid = document.getElementById('galeri-grid');
+        var count = document.getElementById('galeri-count');
+        if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+          grid.innerHTML = '<div class="galeri-empty" style="grid-column: 1 / -1;">📸 Belum ada foto kegiatan yang diupload.<br />Upload lewat halaman <strong>/admin</strong> di bagian Galeri Kegiatan.</div>';
+          return;
+        }
+        count.textContent = data.items.length + ' foto kegiatan';
+        grid.innerHTML = data.items.map(function (item, i) {
+          return '<article class="galeri-card" data-idx="' + i + '" tabindex="0">' +
+            '<img src="' + esc(item.foto) + '" alt="' + esc(item.judul) + '" loading="lazy" />' +
+            '<div class="galeri-body">' +
+              '<h2 class="galeri-title">' + esc(item.judul) + '</h2>' +
+              (item.deskripsi ? '<p class="galeri-desc">' + esc(item.deskripsi) + '</p>' : '') +
+            '</div></article>';
+        }).join('');
+        var lightbox = document.getElementById('galeri-lightbox');
+        var lbImg = document.getElementById('galeri-lightbox-img');
+        var lbTitle = document.getElementById('galeri-lightbox-title');
+        var lbDesc = document.getElementById('galeri-lightbox-desc');
+        function openItem(item) {
+          lbImg.src = item.foto;
+          lbImg.alt = item.judul;
+          lbTitle.textContent = item.judul;
+          lbDesc.textContent = item.deskripsi || '';
+          lightbox.classList.add('open');
+        }
+        grid.querySelectorAll('.galeri-card').forEach(function (card) {
+          var item = data.items[Number(card.getAttribute('data-idx'))];
+          card.addEventListener('click', function () { openItem(item); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(item); }
+          });
+        });
+        lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') lightbox.classList.remove('open');
+        });
+      }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

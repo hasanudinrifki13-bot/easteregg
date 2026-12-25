@@ -5,7 +5,7 @@
 Buka `/admin` untuk mengedit komponen halaman tanpa mengubah kode:
 
 - Kartu developer: tambah, edit, hapus (nama, role, bio, foto, fun facts, IG/TikTok/WA, urutan)
-- Galeri Kegiatan: upload foto hasil kegiatan (bisa banyak sekaligus, otomatis dikecilkan), edit judul/deskripsi/urutan, hapus
+- Galeri Kegiatan: upload foto hasil kegiatan (bisa banyak sekaligus, otomatis dikecilkan), edit judul/deskripsi/urutan, hapus. Di halaman utama tampil sebagai kotak marquee 4 baris x 6 foto (baris 1 & 3 jalan ke kiri, baris 2 & 4 ke kanan), tombol "Lihat Semua Galeri" membuka halaman `/galeri`. Saat galeri masih kosong, 19 foto sample dari SI Cakep terisi otomatis sekali (bisa diedit/dihapus dari admin).
 - Teks hero, judul section Tim, Galeri Kegiatan, fakta "By The Numbers", dan section penutup
 
 Perubahan tersimpan ke database Turso lewat Cloudflare Pages Functions

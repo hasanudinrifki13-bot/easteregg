@@ -1,4 +1,5 @@
 import { json, requireAdmin, turso, ensureTables } from './_lib.js';
+import { GALLERY_SEED } from './gallery-seed.js';
 
 // Galeri hasil kegiatan tim. Foto disimpan sebagai data URL JPEG hasil
 // resize di browser admin (atau URL https), sama seperti foto profil developer.
@@ -39,9 +40,28 @@ function cleanInput(body) {
 }
 
 // GET /api/gallery — publik, dipakai section Galeri Kegiatan di halaman utama.
+async function seedIfEmpty(env) {
+  const { rows } = await turso(env, 'SELECT COUNT(*) AS n FROM gallery');
+  if (Number(rows[0]?.n || 0) > 0) return;
+  const flag = await turso(env, "SELECT value FROM page_settings WHERE key = 'gallery_seeded'");
+  if (flag.rows.length > 0) return; // sudah pernah di-seed, jangan isi ulang
+  for (const item of GALLERY_SEED) {
+    await turso(
+      env,
+      'INSERT INTO gallery (judul, deskripsi, foto, urutan) VALUES (?, ?, ?, ?)',
+      [item.judul, item.deskripsi, item.foto, item.urutan]
+    );
+  }
+  await turso(
+    env,
+    "INSERT INTO page_settings (key, value) VALUES ('gallery_seeded', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"
+  );
+}
+
 export async function onRequestGet({ env }) {
   try {
     await ensureTables(env);
+    await seedIfEmpty(env);
     const { rows } = await turso(
       env,
       'SELECT id, judul, deskripsi, foto, urutan, created_at FROM gallery ORDER BY urutan ASC, id DESC'

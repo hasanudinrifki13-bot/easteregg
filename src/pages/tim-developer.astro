@@ -882,7 +882,7 @@ const developers = await getDevelopersList();
     }
 
 
-    /* SECTION GALERI KEGIATAN */
+    /* SECTION GALERI KEGIATAN — kotak marquee 4 baris x 6 foto */
     .gallery-section {
       padding: 96px 20px 100px;
       background:
@@ -891,49 +891,91 @@ const developers = await getDevelopersList();
         linear-gradient(180deg, #070b14 0%, #0b1324 45%, #070b14 100%);
       color: #f8fafc;
     }
-    :global(.gallery-grid) {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      text-align: left;
+    :global(.gallery-box) {
+      container-type: inline-size;
+      position: relative;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 24px;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.14), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(251, 191, 36, 0.12), transparent 42%),
+        rgba(10, 16, 30, 0.82);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
     }
-    @media (min-width: 576px) { :global(.gallery-grid) { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 992px) { :global(.gallery-grid) { grid-template-columns: repeat(3, 1fr); } }
-    :global(.gallery-card) {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 18px;
+    :global(.gallery-box)::before,
+    :global(.gallery-box)::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 72px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    :global(.gallery-box)::before { left: 0; background: linear-gradient(90deg, rgba(7, 11, 20, 0.92), transparent); }
+    :global(.gallery-box)::after { right: 0; background: linear-gradient(-90deg, rgba(7, 11, 20, 0.92), transparent); }
+    :global(.gallery-row) { overflow: hidden; }
+    :global(.gallery-row + .gallery-row) { margin-top: 14px; }
+    :global(.gallery-track) {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+    :global(.gallery-row-left .gallery-track) { animation: gallery-marquee-left var(--dur, 42s) linear infinite; }
+    :global(.gallery-row-right .gallery-track) { animation: gallery-marquee-right var(--dur, 46s) linear infinite; }
+    :global(.gallery-box:hover .gallery-track) { animation-play-state: paused; }
+    @keyframes gallery-marquee-left {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes gallery-marquee-right {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :global(.gallery-track) { animation: none !important; }
+    }
+    :global(.gallery-tile) {
+      position: relative;
+      flex: 0 0 auto;
+      width: calc((100cqw - 36px - 70px) / 6);
+      aspect-ratio: 4 / 3;
+      margin-right: 14px;
+      border-radius: 14px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    :global(.gallery-card:hover) {
-      transform: translateY(-5px);
-      border-color: rgba(251, 191, 36, 0.45);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
-    }
-    :global(.gallery-card img) {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       background: #0b1220;
     }
-    :global(.gallery-body) { padding: 16px 18px 18px; }
-    :global(.gallery-title) {
-      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 800;
+    @media (max-width: 767px) {
+      :global(.gallery-tile) { width: calc((100cqw - 36px - 28px) / 3); }
+      :global(.gallery-box)::before, :global(.gallery-box)::after { width: 40px; }
+    }
+    :global(.gallery-tile img) {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease, filter 0.45s ease;
+      filter: saturate(0.92);
+    }
+    :global(.gallery-tile:hover img) { transform: scale(1.1); filter: saturate(1.12); }
+    :global(.gallery-tile-title) {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 22px 10px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.35;
       color: #ffffff;
-      margin: 0 0 6px;
+      text-align: left;
+      background: linear-gradient(180deg, transparent, rgba(3, 6, 12, 0.88));
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
     }
-    :global(.gallery-desc) {
-      color: #94a3b8;
-      font-size: 0.9rem;
-      line-height: 1.6;
-      margin: 0;
-      white-space: pre-line;
-    }
+    :global(.gallery-tile:hover .gallery-tile-title) { opacity: 1; transform: translateY(0); }
     :global(.gallery-empty) {
       border: 1.5px dashed rgba(52, 211, 153, 0.4);
       border-radius: 18px;
@@ -941,6 +983,27 @@ const developers = await getDevelopersList();
       color: #94a3b8;
       font-size: 0.95rem;
       line-height: 1.7;
+    }
+    .gallery-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 30px;
+      padding: 13px 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1a1200;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.35);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .gallery-all-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 38px rgba(245, 158, 11, 0.45);
+      color: #1a1200;
     }
     :global(.gallery-lightbox) {
       position: fixed;
@@ -1249,7 +1312,7 @@ const developers = await getDevelopersList();
   </section>
 
 
-  <!-- SECTION GALERI: HASIL KEGIATAN KITA -->
+  <!-- SECTION GALERI: HASIL KEGIATAN KITA (marquee 4 baris x 6 foto) -->
   <section id="galeri" class="gallery-section">
     <div class="container text-center" style="max-width: 1200px;">
       <div data-reveal>
@@ -1257,9 +1320,10 @@ const developers = await getDevelopersList();
         <h2 class="makers-heading" data-setting="gallery_heading">HASIL KEGIATAN KITA</h2>
         <p class="makers-sub" data-setting="gallery_sub">Dokumentasi kegiatan dan hasil karya tim selama membangun portal ini.</p>
       </div>
-      <div class="gallery-grid" id="gallery-grid">
-        <div class="gallery-empty" style="grid-column: 1 / -1;">📸 Belum ada foto kegiatan yang diupload.<br />Upload lewat halaman <strong>/admin</strong> di bagian Galeri Kegiatan.</div>
+      <div class="gallery-box" id="gallery-box" data-reveal>
+        <div class="gallery-empty">📸 Memuat foto kegiatan...</div>
       </div>
+      <a class="gallery-all-btn" href="/galeri">Lihat Semua Galeri <i class="bi bi-arrow-right"></i></a>
     </div>
   </section>
 
@@ -1762,16 +1826,32 @@ const developers = await getDevelopersList();
       }).catch(function () {});
 
       fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
-        var grid = document.getElementById('gallery-grid');
-        if (!grid || !data || !Array.isArray(data.items) || data.items.length === 0) return;
-        grid.innerHTML = data.items.map(function (item) {
-          return '<article class="gallery-card" data-gallery-id="' + esc(item.id) + '" tabindex="0">' +
-            '<img src="' + esc(item.foto) + '" alt="' + esc(item.judul) + '" loading="lazy" />' +
-            '<div class="gallery-body">' +
-              '<h3 class="gallery-title">' + esc(item.judul) + '</h3>' +
-              (item.deskripsi ? '<p class="gallery-desc">' + esc(item.deskripsi) + '</p>' : '') +
-            '</div></article>';
-        }).join('');
+        var box = document.getElementById('gallery-box');
+        if (!box) return;
+        if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+          box.innerHTML = '<div class="gallery-empty">📸 Belum ada foto kegiatan yang diupload.<br />Upload lewat halaman <strong>/admin</strong> di bagian Galeri Kegiatan.</div>';
+          return;
+        }
+        // Isi 4 baris x 6 foto; kalau foto kurang dari 24, diulang berputar.
+        var slots = [];
+        for (var i = 0; i < 24; i++) slots.push(data.items[i % data.items.length]);
+        var durations = [40, 48, 44, 52];
+        var html = '';
+        for (var row = 0; row < 4; row++) {
+          var dir = row % 2 === 0 ? 'gallery-row-left' : 'gallery-row-right';
+          var tiles = '';
+          // Setiap baris digandakan agar animasi marquee mulus tanpa putus.
+          for (var dup = 0; dup < 2; dup++) {
+            for (var col = 0; col < 6; col++) {
+              var item = slots[row * 6 + col];
+              tiles += '<div class="gallery-tile" data-idx="' + (row * 6 + col) + '" tabindex="0" role="button" aria-label="' + esc(item.judul) + '">' +
+                '<img src="' + esc(item.foto) + '" alt="' + esc(item.judul) + '" loading="lazy" />' +
+                '<div class="gallery-tile-title">' + esc(item.judul) + '</div></div>';
+            }
+          }
+          html += '<div class="gallery-row ' + dir + '"><div class="gallery-track" style="--dur:' + durations[row] + 's">' + tiles + '</div></div>';
+        }
+        box.innerHTML = html;
         var lightbox = document.getElementById('gallery-lightbox');
         var lbImg = document.getElementById('gallery-lightbox-img');
         var lbTitle = document.getElementById('gallery-lightbox-title');
@@ -1783,10 +1863,11 @@ const developers = await getDevelopersList();
           lbDesc.textContent = item.deskripsi || '';
           lightbox.classList.add('open');
         }
-        grid.querySelectorAll('.gallery-card').forEach(function (card, i) {
-          card.addEventListener('click', function () { openItem(data.items[i]); });
-          card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(data.items[i]); }
+        box.querySelectorAll('.gallery-tile').forEach(function (tile) {
+          var item = slots[Number(tile.getAttribute('data-idx'))];
+          tile.addEventListener('click', function () { openItem(item); });
+          tile.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(item); }
           });
         });
         lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
