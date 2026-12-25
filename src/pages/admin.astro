@@ -370,6 +370,14 @@ const settingFields = [
       card.dataset.galleryId = item.id;
       card.innerHTML = `
         <img class="gallery-thumb" alt="${esc(item.judul)}" />
+        <div class="actions" style="margin-top:12px">
+          <label class="upload-btn">📷 Ganti Foto
+            <input type="file" accept="image/*" data-g="foto-file" hidden />
+          </label>
+        </div>
+        <label>atau URL foto baru (https://...)</label>
+        <input data-g="foto-url" placeholder="Kosongkan kalau tidak ganti foto" />
+        <p class="photo-note">Foto baru otomatis dikecilkan. Jangan lupa klik Simpan setelah ganti foto.</p>
         <label>Judul *</label>
         <input data-g="judul" value="${esc(item.judul)}" />
         <label>Deskripsi</label>
@@ -380,14 +388,30 @@ const settingFields = [
           <button class="btn-primary" type="button" data-act="save">Simpan</button>
           <button class="btn-danger" type="button" data-act="delete">Hapus</button>
         </div>`;
-      card.querySelector('.gallery-thumb').src = item.foto;
+      const thumb = card.querySelector('.gallery-thumb');
+      thumb.src = item.foto;
+      let fotoBaru = item.foto;
+      card.querySelector('[data-g="foto-file"]').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          fotoBaru = await resizeImageFile(file, 1280);
+          thumb.src = fotoBaru;
+          card.querySelector('[data-g="foto-url"]').value = '';
+          toast('📷 Foto baru siap. Jangan lupa klik Simpan.');
+        } catch (err) { toast(err.message, true); }
+      });
+      card.querySelector('[data-g="foto-url"]').addEventListener('input', (e) => {
+        const url = e.target.value.trim();
+        if (url) { fotoBaru = url; thumb.src = url; }
+      });
       card.querySelector('[data-act="save"]').addEventListener('click', async () => {
         const get = (f) => card.querySelector(`[data-g="${f}"]`).value.trim();
         if (!get('judul')) { toast('Judul wajib diisi.', true); return; }
         try {
           await api('/api/gallery', { method: 'PUT', body: JSON.stringify({
             id: item.id, judul: get('judul'), deskripsi: get('deskripsi'),
-            foto: item.foto, urutan: Number(get('urutan')) || 0,
+            foto: fotoBaru, urutan: Number(get('urutan')) || 0,
           }) });
           toast('✅ "' + get('judul') + '" tersimpan.');
           await loadAll();
