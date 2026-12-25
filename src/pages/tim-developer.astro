@@ -679,7 +679,7 @@ const developers = await getDevelopersList();
     }
 
     /* Developer Grid - 5 Kolom di Laptop */
-    .dev-grid {
+    :global(.dev-grid) {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
@@ -687,26 +687,26 @@ const developers = await getDevelopersList();
     }
 
     @media (min-width: 576px) {
-      .dev-grid {
+      :global(.dev-grid) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 768px) {
-      .dev-grid {
+      :global(.dev-grid) {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 992px) {
-      .dev-grid {
+      :global(.dev-grid) {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 18px;
       }
     }
 
     /* Developer Glass Card */
-    .dev-card {
+    :global(.dev-card) {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 20px;
@@ -720,7 +720,7 @@ const developers = await getDevelopersList();
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .dev-card::before {
+    :global(.dev-card::before) {
       content: '';
       position: absolute;
       top: 0;
@@ -731,7 +731,7 @@ const developers = await getDevelopersList();
       z-index: 2;
     }
 
-    .dev-card::after {
+    :global(.dev-card::after) {
       content: '';
       position: absolute;
       inset: 0;
@@ -746,21 +746,21 @@ const developers = await getDevelopersList();
       z-index: 0;
     }
 
-    .dev-card > * {
+    :global(.dev-card > *) {
       position: relative;
       z-index: 1;
     }
 
-    .dev-card:hover {
+    :global(.dev-card:hover) {
       border-color: rgba(52, 211, 153, 0.55);
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 32px rgba(16, 185, 129, 0.16);
     }
 
-    .dev-card:hover::after {
+    :global(.dev-card:hover::after) {
       opacity: 1;
     }
 
-    .dev-avatar {
+    :global(.dev-avatar) {
       width: 92px;
       height: 92px;
       border-radius: 50%;
@@ -770,7 +770,7 @@ const developers = await getDevelopersList();
       box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
     }
 
-    .dev-avatar img {
+    :global(.dev-avatar img) {
       width: 100%;
       height: 100%;
       border-radius: 50%;
@@ -778,14 +778,14 @@ const developers = await getDevelopersList();
       background: #0f172a;
     }
 
-    .dev-name {
+    :global(.dev-name) {
       font-size: 1.15rem;
       font-weight: 800;
       color: #ffffff;
       margin-bottom: 6px;
     }
 
-    .dev-role {
+    :global(.dev-role) {
       display: inline-block;
       align-self: center;
       font-size: 0.68rem;
@@ -800,21 +800,21 @@ const developers = await getDevelopersList();
       margin-bottom: 14px;
     }
 
-    .dev-bio {
+    :global(.dev-bio) {
       font-size: 0.84rem;
       color: #cbd5e1;
       line-height: 1.6;
       margin-bottom: 18px;
     }
 
-    .fun-facts-box {
+    :global(.fun-facts-box) {
       text-align: left;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 14px;
       margin-top: auto;
     }
 
-    .fun-facts-title {
+    :global(.fun-facts-title) {
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 1.6px;
@@ -826,7 +826,7 @@ const developers = await getDevelopersList();
       gap: 6px;
     }
 
-    .fun-facts-list {
+    :global(.fun-facts-list) {
       list-style: none;
       padding: 0;
       margin: 0;
@@ -835,7 +835,7 @@ const developers = await getDevelopersList();
       gap: 7px;
     }
 
-    .fun-facts-list li {
+    :global(.fun-facts-list li) {
       font-size: 0.8rem;
       color: #94a3b8;
       display: flex;
@@ -843,14 +843,14 @@ const developers = await getDevelopersList();
       gap: 7px;
     }
 
-    .fun-facts-list li i {
+    :global(.fun-facts-list li i) {
       color: #34d399;
       font-size: 0.75rem;
       margin-top: 4px;
     }
 
     /* Social Media Buttons (IG, TikTok, WA) */
-    .dev-socials {
+    :global(.dev-socials) {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
@@ -859,7 +859,7 @@ const developers = await getDevelopersList();
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .dev-social-btn {
+    :global(.dev-social-btn) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -874,7 +874,7 @@ const developers = await getDevelopersList();
       transition: all 0.2s ease;
     }
 
-    .dev-social-btn:hover {
+    :global(.dev-social-btn:hover) {
       color: #34d399;
       border-color: rgba(52, 211, 153, 0.55);
       background: rgba(16, 185, 129, 0.1);
