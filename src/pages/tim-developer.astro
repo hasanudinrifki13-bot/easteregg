@@ -776,6 +776,20 @@ const developers = await getDevelopersList();
       border-radius: 50%;
       object-fit: cover;
       background: #0f172a;
+      cursor: zoom-in;
+      transition: transform 0.3s ease;
+    }
+    :global(.dev-avatar:hover img) { transform: scale(1.07); }
+    :global(.gallery-lightbox.profile-mode img) {
+      border-radius: 50%;
+      width: min(78vw, 420px);
+      height: min(78vw, 420px);
+      object-fit: cover;
+      border: 5px solid transparent;
+      background:
+        linear-gradient(#0b1220, #0b1220) padding-box,
+        linear-gradient(135deg, #10b981, #fbbf24) border-box;
+      box-shadow: 0 24px 60px rgba(16, 185, 129, 0.35);
     }
 
     :global(.dev-name) {
@@ -1824,6 +1838,23 @@ const developers = await getDevelopersList();
             '</div></div>';
         }).join('');
       }).catch(function () {});
+
+      document.addEventListener('click', function (e) {
+        var img = e.target.closest ? e.target.closest('.dev-avatar img') : null;
+        if (!img) return;
+        var card = img.closest('.dev-card');
+        var nama = card && card.querySelector('.dev-name') ? card.querySelector('.dev-name').textContent : (img.alt || '');
+        var role = card && card.querySelector('.dev-role') ? card.querySelector('.dev-role').textContent : '';
+        var lightbox = document.getElementById('gallery-lightbox');
+        if (!lightbox) return;
+        document.getElementById('gallery-lightbox-img').src = img.src;
+        document.getElementById('gallery-lightbox-img').alt = nama;
+        document.getElementById('gallery-lightbox-title').textContent = nama;
+        document.getElementById('gallery-lightbox-desc').textContent = role;
+        lightbox.classList.add('profile-mode');
+        lightbox.classList.add('open');
+        lightbox.addEventListener('click', function () { lightbox.classList.remove('profile-mode'); }, { once: true });
+      });
 
       fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
         var box = document.getElementById('gallery-box');
