@@ -99,6 +99,48 @@ const {
         padding: 22px 20px;
         text-align: center;
       }
+
+      /* Tombol musik latar (pojok kanan bawah, di bawah lightbox galeri) */
+      .music-toggle {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 9000;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        background: rgba(7, 11, 20, 0.78);
+        backdrop-filter: blur(10px);
+        color: #34d399;
+        font-size: 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      }
+      .music-toggle:hover { transform: translateY(-2px); background: rgba(6, 40, 28, 0.9); }
+      .music-toggle:focus-visible { outline: 2px solid #34d399; outline-offset: 3px; }
+      .music-toggle.is-off { color: #94a3b8; border-color: rgba(148, 163, 184, 0.4); }
+      .music-toggle.is-playing i { animation: music-spin 3.2s linear infinite; }
+      @keyframes music-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .music-toggle.is-playing i { animation: none; }
+        .music-toggle { transition: none; }
+      }
+      /* Pemutar YouTube tersembunyi visual, tetap bisa memutar */
+      .music-player-hidden {
+        position: fixed;
+        left: -9999px;
+        bottom: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
     </style>
   </head>
   <body>
@@ -131,6 +173,133 @@ const {
       </footer>
     )}
 
+    <!-- Musik latar: "About You" — The 1975, embed resmi YouTube (bukan file MP3) -->
+    <div class="music-player-hidden" aria-hidden="true"><div id="music-player"></div></div>
+    <button
+      type="button"
+      id="music-toggle"
+      class="music-toggle is-off"
+      aria-label="Nyalakan musik"
+      aria-pressed="false"
+      title="Nyalakan musik"
+    >
+      <i class="bi bi-volume-mute-fill" aria-hidden="true"></i>
+    </button>
+    <script is:inline>
+      (function () {
+        var VIDEO_ID = 'tGv7CUutzqU'; // The 1975 - About You (Official)
+        var PREF_KEY = 'easteregg-music-pref';
+        var btn = document.getElementById('music-toggle');
+        if (!btn) return;
+        var icon = btn.querySelector('i');
+        var player = null;
+        var ready = false;
+        var wantPlay = false;   // perintah play menunggu API siap
+        var playing = false;
+        var interacted = false; // klik pertama sudah terjadi
+
+        function pref() {
+          try { return localStorage.getItem(PREF_KEY); } catch (e) { return null; }
+        }
+        function setPref(v) {
+          try { localStorage.setItem(PREF_KEY, v); } catch (e) {}
+        }
+        function render() {
+          btn.classList.toggle('is-playing', playing);
+          btn.classList.toggle('is-off', !playing);
+          btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+          var label = playing ? 'Matikan musik' : 'Nyalakan musik';
+          btn.setAttribute('aria-label', label);
+          btn.title = label;
+          if (icon) icon.className = playing ? 'bi bi-music-note-beamed' : 'bi bi-volume-mute-fill';
+        }
+        function play() {
+          wantPlay = true;
+          if (ready && player && player.playVideo) {
+            try { player.setVolume(65); player.playVideo(); } catch (e) {}
+          }
+        }
+        function pause() {
+          wantPlay = false;
+          if (ready && player && player.pauseVideo) {
+            try { player.pauseVideo(); } catch (e) {}
+          }
+          playing = false;
+          render();
+        }
+
+        // Muat YouTube IFrame API
+        var tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        tag.onerror = function () { /* gagal muat: tombol tetap aman diklik */ };
+        document.head.appendChild(tag);
+
+        window.onYouTubeIframeAPIReady = function () {
+          try {
+            player = new YT.Player('music-player', {
+              width: '1',
+              height: '1',
+              videoId: VIDEO_ID,
+              host: 'https://www.youtube-nocookie.com',
+              playerVars: {
+                autoplay: 0,
+                controls: 0,
+                disablekb: 1,
+                fs: 0,
+                loop: 1,
+                playlist: VIDEO_ID,
+                playsinline: 1,
+                rel: 0,
+              },
+              events: {
+                onReady: function () {
+                  ready = true;
+                  try { player.setVolume(65); } catch (e) {}
+                  if (wantPlay) play();
+                },
+                onStateChange: function (e) {
+                  if (e.data === YT.PlayerState.PLAYING) { playing = true; render(); }
+                  else if (e.data === YT.PlayerState.PAUSED) { playing = false; render(); }
+                  else if (e.data === YT.PlayerState.ENDED) {
+                    // Cadangan loop bila playlist loop tidak jalan
+                    if (wantPlay) { try { player.seekTo(0); player.playVideo(); } catch (err) {} }
+                  }
+                },
+                onError: function () { playing = false; render(); },
+              },
+            });
+          } catch (e) { /* abaikan, halaman tetap normal */ }
+        };
+
+        // Klik/ketuk pertama di mana saja: musik mulai otomatis (sekali),
+        // kecuali pengguna pernah mematikannya (preferensi tersimpan).
+        function firstInteraction(e) {
+          if (interacted) return;
+          if (e.target && btn.contains(e.target)) return; // tombol ditangani sendiri
+          interacted = true;
+          document.removeEventListener('pointerdown', firstInteraction, true);
+          document.removeEventListener('keydown', firstInteraction, true);
+          if (pref() !== 'off' && !playing) play();
+        }
+        document.addEventListener('pointerdown', firstInteraction, true);
+        document.addEventListener('keydown', firstInteraction, true);
+
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          interacted = true;
+          if (playing || wantPlay) {
+            setPref('off');
+            pause();
+          } else {
+            setPref('on');
+            play();
+          }
+        });
+
+        render();
+      })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
