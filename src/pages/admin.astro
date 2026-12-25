@@ -13,6 +13,11 @@ const settingFields = [
     { key: 'makers_heading', label: 'Judul section', def: 'TIM DI BALIK LAYAR' },
     { key: 'makers_sub', label: 'Subjudul section', def: 'Orang-orang yang rela begadang, overdosis americano, dan debugging tanpa henti.', area: true },
   ]},
+  { group: 'Section Galeri Kegiatan', fields: [
+    { key: 'gallery_eyebrow', label: 'Eyebrow', def: 'GALERI KEGIATAN' },
+    { key: 'gallery_heading', label: 'Judul section', def: 'HASIL KEGIATAN KITA' },
+    { key: 'gallery_sub', label: 'Subjudul section', def: 'Dokumentasi kegiatan dan hasil karya tim selama membangun portal ini.', area: true },
+  ]},
   { group: 'Section Fakta (By The Numbers)', fields: [
     { key: 'facts_eyebrow', label: 'Eyebrow', def: 'BY THE NUMBERS' },
     { key: 'facts_heading', label: 'Judul section', def: 'FAKTA PEMBANGUNAN PORTAL' },
@@ -84,6 +89,9 @@ const settingFields = [
     #toast { position: fixed; left:50%; bottom: 24px; transform: translateX(-50%) translateY(80px); background:#052e1d; color:#a7f3d0; border:1px solid var(--accent); padding: 12px 20px; border-radius: 999px; font-weight:700; transition: transform .3s; z-index: 50; max-width: 92vw; text-align:center; }
     #toast.show { transform: translateX(-50%) translateY(0); }
     #toast.error { background:#2e0505; color:#fecaca; border-color: var(--danger); }
+    .gallery-thumb { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; border:1px solid var(--line); display:block; background:#0b1220; }
+    .gallery-grid-admin { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+    .gallery-grid-admin .card { margin-bottom:0; }
     .hidden { display:none !important; }
     a { color: var(--gold); }
   </style>
@@ -115,6 +123,29 @@ const settingFields = [
       <div class="actions">
         <button class="btn-gold" id="add-dev-btn" type="button">+ Tambah Developer</button>
       </div>
+
+      <h2>📸 Galeri Kegiatan</h2>
+      <div class="card">
+        <strong>Upload hasil kegiatan</strong>
+        <label>Judul kegiatan *</label>
+        <input id="gal-judul" placeholder="Mis. Pelatihan operator madrasah" />
+        <label>Deskripsi (opsional)</label>
+        <textarea id="gal-deskripsi" placeholder="Ceritakan sedikit kegiatannya..."></textarea>
+        <div class="avatar-row">
+          <div>
+            <label class="upload-btn">📷 Pilih Foto (bisa banyak)
+              <input type="file" accept="image/*" id="gal-files" multiple hidden />
+            </label>
+            <p class="photo-note" id="gal-files-note">Foto otomatis dikecilkan sebelum diupload, lalu langsung tampil di section Galeri Kegiatan halaman utama.</p>
+          </div>
+        </div>
+        <label>atau URL foto (https://...)</label>
+        <input id="gal-url" placeholder="Kosongkan kalau upload dari HP/PC" />
+        <div class="actions">
+          <button class="btn-gold" id="gal-upload-btn" type="button">Upload ke Galeri</button>
+        </div>
+      </div>
+      <div id="gallery-list" class="gallery-grid-admin"></div>
 
       <h2>📝 Teks Halaman</h2>
       {settingFields.map((group) => (
@@ -281,11 +312,113 @@ const settingFields = [
       }
     }
 
+    function resizeImageFile(file, max) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(img.src);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => reject(new Error('File "' + file.name + '" bukan gambar yang valid.'));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function galleryCard(item) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.galleryId = item.id;
+      card.innerHTML = `
+        <img class="gallery-thumb" alt="${esc(item.judul)}" />
+        <label>Judul *</label>
+        <input data-g="judul" value="${esc(item.judul)}" />
+        <label>Deskripsi</label>
+        <textarea data-g="deskripsi">${esc(item.deskripsi || '')}</textarea>
+        <label>Urutan tampil (kecil = duluan)</label>
+        <input data-g="urutan" type="number" value="${esc(item.urutan ?? 0)}" />
+        <div class="actions">
+          <button class="btn-primary" type="button" data-act="save">Simpan</button>
+          <button class="btn-danger" type="button" data-act="delete">Hapus</button>
+        </div>`;
+      card.querySelector('.gallery-thumb').src = item.foto;
+      card.querySelector('[data-act="save"]').addEventListener('click', async () => {
+        const get = (f) => card.querySelector(`[data-g="${f}"]`).value.trim();
+        if (!get('judul')) { toast('Judul wajib diisi.', true); return; }
+        try {
+          await api('/api/gallery', { method: 'PUT', body: JSON.stringify({
+            id: item.id, judul: get('judul'), deskripsi: get('deskripsi'),
+            foto: item.foto, urutan: Number(get('urutan')) || 0,
+          }) });
+          toast('✅ "' + get('judul') + '" tersimpan.');
+          await loadAll();
+        } catch (err) { toast('Gagal menyimpan: ' + err.message, true); }
+      });
+      card.querySelector('[data-act="delete"]').addEventListener('click', async () => {
+        if (!confirm('Hapus foto "' + item.judul + '" dari galeri?')) return;
+        try {
+          await api('/api/gallery?id=' + item.id, { method: 'DELETE' });
+          toast('🗑️ Foto dihapus dari galeri.');
+          await loadAll();
+        } catch (err) { toast('Gagal menghapus: ' + err.message, true); }
+      });
+      return card;
+    }
+
+    async function uploadGallery() {
+      const judul = $('#gal-judul').value.trim();
+      const deskripsi = $('#gal-deskripsi').value.trim();
+      const url = $('#gal-url').value.trim();
+      const files = Array.from($('#gal-files').files || []);
+      if (!judul) { toast('Judul kegiatan wajib diisi.', true); return; }
+      if (files.length === 0 && !url) { toast('Pilih foto dulu, atau isi URL foto.', true); return; }
+      const btn = $('#gal-upload-btn');
+      btn.disabled = true;
+      try {
+        if (files.length > 0) {
+          for (let i = 0; i < files.length; i++) {
+            btn.textContent = 'Mengupload ' + (i + 1) + '/' + files.length + '...';
+            const foto = await resizeImageFile(files[i], 1280);
+            await api('/api/gallery', { method: 'POST', body: JSON.stringify({
+              judul: files.length > 1 ? judul + ' (' + (i + 1) + ')' : judul,
+              deskripsi, foto, urutan: 0,
+            }) });
+          }
+          toast('✅ ' + files.length + ' foto kegiatan terupload ke galeri.');
+        } else {
+          await api('/api/gallery', { method: 'POST', body: JSON.stringify({ judul, deskripsi, foto: url, urutan: 0 }) });
+          toast('✅ Foto kegiatan ditambahkan ke galeri.');
+        }
+        $('#gal-judul').value = '';
+        $('#gal-deskripsi').value = '';
+        $('#gal-url').value = '';
+        $('#gal-files').value = '';
+        $('#gal-files-note').textContent = 'Foto otomatis dikecilkan sebelum diupload, lalu langsung tampil di section Galeri Kegiatan halaman utama.';
+        await loadAll();
+      } catch (err) {
+        toast('Gagal upload: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload ke Galeri';
+      }
+    }
+
     async function loadAll() {
-      const [devData, setData] = await Promise.all([
+      const [devData, setData, galData] = await Promise.all([
         api('/api/developers'),
         api('/api/settings'),
+        api('/api/gallery').catch(() => ({ items: [] })),
       ]);
+      const galList = $('#gallery-list');
+      galList.innerHTML = '';
+      (galData.items || []).forEach((item) => galList.appendChild(galleryCard(item)));
+      if (!galData.items || galData.items.length === 0) {
+        galList.innerHTML = '<div class="card">Belum ada foto kegiatan. Upload lewat form di atas.</div>';
+      }
       const list = $('#dev-list');
       list.innerHTML = '';
       (devData.developers || []).forEach((dev) => list.appendChild(devCard(dev)));
@@ -331,6 +464,13 @@ const settingFields = [
       list.appendChild(card);
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.querySelector('[data-f="nama"]').focus();
+    });
+    $('#gal-upload-btn').addEventListener('click', uploadGallery);
+    $('#gal-files').addEventListener('change', (e) => {
+      const n = e.target.files ? e.target.files.length : 0;
+      $('#gal-files-note').textContent = n > 0
+        ? n + ' foto dipilih. Klik "Upload ke Galeri" untuk menerbitkannya.'
+        : 'Foto otomatis dikecilkan sebelum diupload, lalu langsung tampil di section Galeri Kegiatan halaman utama.';
     });
     $('#save-settings-btn').addEventListener('click', async () => {
       const settings = {};

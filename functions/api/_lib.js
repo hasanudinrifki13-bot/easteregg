@@ -121,4 +121,15 @@ export async function ensureTables(env) {
       value TEXT NOT NULL DEFAULT ''
     )`
   );
+  await turso(
+    env,
+    `CREATE TABLE IF NOT EXISTS gallery (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      judul TEXT NOT NULL,
+      deskripsi TEXT NOT NULL DEFAULT '',
+      foto TEXT NOT NULL,
+      urutan INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`
+  );
 }

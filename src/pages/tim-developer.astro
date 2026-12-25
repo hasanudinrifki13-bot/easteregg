@@ -881,6 +881,95 @@ const developers = await getDevelopersList();
       transform: translateY(-2px);
     }
 
+
+    /* SECTION GALERI KEGIATAN */
+    .gallery-section {
+      padding: 96px 20px 100px;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(251, 191, 36, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.1), transparent 50%),
+        linear-gradient(180deg, #070b14 0%, #0b1324 45%, #070b14 100%);
+      color: #f8fafc;
+    }
+    :global(.gallery-grid) {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      text-align: left;
+    }
+    @media (min-width: 576px) { :global(.gallery-grid) { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 992px) { :global(.gallery-grid) { grid-template-columns: repeat(3, 1fr); } }
+    :global(.gallery-card) {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    :global(.gallery-card:hover) {
+      transform: translateY(-5px);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
+    }
+    :global(.gallery-card img) {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #0b1220;
+    }
+    :global(.gallery-body) { padding: 16px 18px 18px; }
+    :global(.gallery-title) {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 6px;
+    }
+    :global(.gallery-desc) {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin: 0;
+      white-space: pre-line;
+    }
+    :global(.gallery-empty) {
+      border: 1.5px dashed rgba(52, 211, 153, 0.4);
+      border-radius: 18px;
+      padding: 44px 24px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    :global(.gallery-lightbox) {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 6, 12, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    :global(.gallery-lightbox.open) { display: flex; }
+    :global(.gallery-lightbox img) {
+      max-width: min(1100px, 96vw);
+      max-height: 80vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    :global(.gallery-lightbox-caption) {
+      color: #e2e8f0;
+      margin-top: 16px;
+      text-align: center;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+    :global(.gallery-lightbox-caption strong) { color: #fbbf24; display: block; font-size: 1.05rem; }
+
     /* SECTION 3: BY THE NUMBERS / FAKTA PEMBANGUNAN PORTAL */
     .facts-section {
       padding: 88px 20px;
@@ -1158,6 +1247,29 @@ const developers = await getDevelopersList();
       </div>
     </div>
   </section>
+
+
+  <!-- SECTION GALERI: HASIL KEGIATAN KITA -->
+  <section id="galeri" class="gallery-section">
+    <div class="container text-center" style="max-width: 1200px;">
+      <div data-reveal>
+        <div class="section-eyebrow" data-setting="gallery_eyebrow">GALERI KEGIATAN</div>
+        <h2 class="makers-heading" data-setting="gallery_heading">HASIL KEGIATAN KITA</h2>
+        <p class="makers-sub" data-setting="gallery_sub">Dokumentasi kegiatan dan hasil karya tim selama membangun portal ini.</p>
+      </div>
+      <div class="gallery-grid" id="gallery-grid">
+        <div class="gallery-empty" style="grid-column: 1 / -1;">📸 Belum ada foto kegiatan yang diupload.<br />Upload lewat halaman <strong>/admin</strong> di bagian Galeri Kegiatan.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gallery-lightbox" id="gallery-lightbox" role="dialog" aria-label="Foto kegiatan ukuran besar">
+    <img id="gallery-lightbox-img" alt="" />
+    <div class="gallery-lightbox-caption">
+      <strong id="gallery-lightbox-title"></strong>
+      <span id="gallery-lightbox-desc"></span>
+    </div>
+  </div>
 
   <!-- SECTION 3: BY THE NUMBERS / FAKTA PEMBANGUNAN PORTAL -->
   <section class="facts-section text-center">
@@ -1647,6 +1759,40 @@ const developers = await getDevelopersList();
               '</div>' +
             '</div></div>';
         }).join('');
+      }).catch(function () {});
+
+      fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+        var grid = document.getElementById('gallery-grid');
+        if (!grid || !data || !Array.isArray(data.items) || data.items.length === 0) return;
+        grid.innerHTML = data.items.map(function (item) {
+          return '<article class="gallery-card" data-gallery-id="' + esc(item.id) + '" tabindex="0">' +
+            '<img src="' + esc(item.foto) + '" alt="' + esc(item.judul) + '" loading="lazy" />' +
+            '<div class="gallery-body">' +
+              '<h3 class="gallery-title">' + esc(item.judul) + '</h3>' +
+              (item.deskripsi ? '<p class="gallery-desc">' + esc(item.deskripsi) + '</p>' : '') +
+            '</div></article>';
+        }).join('');
+        var lightbox = document.getElementById('gallery-lightbox');
+        var lbImg = document.getElementById('gallery-lightbox-img');
+        var lbTitle = document.getElementById('gallery-lightbox-title');
+        var lbDesc = document.getElementById('gallery-lightbox-desc');
+        function openItem(item) {
+          lbImg.src = item.foto;
+          lbImg.alt = item.judul;
+          lbTitle.textContent = item.judul;
+          lbDesc.textContent = item.deskripsi || '';
+          lightbox.classList.add('open');
+        }
+        grid.querySelectorAll('.gallery-card').forEach(function (card, i) {
+          card.addEventListener('click', function () { openItem(data.items[i]); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(data.items[i]); }
+          });
+        });
+        lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') lightbox.classList.remove('open');
+        });
       }).catch(function () {});
     })();
   </script>
