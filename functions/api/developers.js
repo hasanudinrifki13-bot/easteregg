@@ -54,10 +54,51 @@ function cleanInput(body) {
   };
 }
 
+// Pemulihan satu kali: kartu Rifki Hasanudin terhapus tidak sengaja pada
+// 25 Desember 2026, kembalikan data bawaannya (foto profil perlu diupload ulang).
+async function restoreRifkiOnce(env) {
+  const flag = await turso(
+    env,
+    "SELECT value FROM page_settings WHERE key = 'rifki_restored_20261225'"
+  );
+  if (flag.rows.length > 0) return;
+  const existing = await turso(
+    env,
+    "SELECT id FROM developers WHERE nama = 'Rifki Hasanudin'"
+  );
+  if (existing.rows.length === 0) {
+    await turso(
+      env,
+      `INSERT INTO developers (nama, role, bio, foto, fun_facts, ig, tiktok, wa, urutan)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        'Rifki Hasanudin',
+        'Lead Fullstack Developer',
+        'Merancang arsitektur utama portal, integrasi database Turso, dan memastikan performa aplikasi tetap cepat.',
+        null,
+        JSON.stringify([
+          'Americano tanpa gula adalah bahan bakar utama',
+          'Suka refactor kode jam 2 pagi',
+          'Anti lupa bikin backup database',
+        ]),
+        'https://instagram.com/',
+        'https://tiktok.com/',
+        'https://wa.me/',
+        1,
+      ]
+    );
+  }
+  await turso(
+    env,
+    "INSERT INTO page_settings (key, value) VALUES ('rifki_restored_20261225', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"
+  );
+}
+
 // GET /api/developers — publik, dipakai halaman utama agar data selalu terbaru.
 export async function onRequestGet({ env }) {
   try {
     await ensureTables(env);
+    await restoreRifkiOnce(env);
     const { rows } = await turso(
       env,
       'SELECT id, nama, role, bio, foto, fun_facts, ig, tiktok, wa, urutan FROM developers ORDER BY urutan ASC, id ASC'
