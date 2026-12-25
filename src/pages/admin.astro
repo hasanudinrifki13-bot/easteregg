@@ -45,15 +45,27 @@ const settingFields = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Admin — Easter Egg Team Developer</title>
-  <style>
+  <style is:global>
     :root { --bg:#070b14; --surface:#0f172a; --line:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#10b981; --gold:#fbbf24; --danger:#ef4444; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+    body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text);
+      background: radial-gradient(circle at 15% 0%, rgba(16,185,129,.16), transparent 42%),
+                  radial-gradient(circle at 85% 12%, rgba(251,191,36,.12), transparent 40%),
+                  linear-gradient(180deg, #070b14 0%, #0b1324 100%);
+      min-height: 100vh; }
     .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 80px; }
     h1 { font-size: 26px; margin: 0 0 4px; }
     h2 { font-size: 19px; margin: 34px 0 12px; color: var(--gold); }
     .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; line-height: 1.55; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card { background: rgba(15,23,42,.78); border: 1px solid rgba(255,255,255,.09); border-radius: 18px; padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+    .avatar-row { display:flex; align-items:center; gap:16px; margin-top:14px; }
+    .avatar-preview { width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid var(--accent);
+      background:#064e3b; flex:0 0 auto; }
+    .upload-btn { display:inline-block; background: rgba(16,185,129,.14); color:#6ee7b7; border:1px dashed var(--accent);
+      border-radius:10px; padding:10px 16px; font-weight:700; cursor:pointer; font-size:14px; margin:0; }
+    .upload-btn:active { background: rgba(16,185,129,.3); }
+    .photo-note { color: var(--muted); font-size:12.5px; margin:8px 0 0; line-height:1.5; }
     label { display:block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
     input, textarea { width:100%; background:#0b1220; border:1px solid var(--line); border-radius:9px; color:var(--text); padding:10px 12px; font: inherit; font-size: 15px; }
     textarea { min-height: 74px; resize: vertical; }
@@ -169,8 +181,17 @@ const settingFields = [
         </div>
         <label>Bio *</label>
         <textarea data-f="bio">${esc(dev.bio)}</textarea>
-        <label>URL foto (kosongkan untuk avatar inisial otomatis)</label>
-        <input data-f="foto" value="${esc(dev.foto || '')}" placeholder="https://..." />
+        <label>Foto profil</label>
+        <div class="avatar-row">
+          <img class="avatar-preview" data-f="foto-preview" alt="Foto profil" />
+          <div>
+            <label class="upload-btn">📷 Upload Foto
+              <input type="file" accept="image/*" data-f="foto-file" hidden />
+            </label>
+            <p class="photo-note">Pilih foto dari HP/PC, otomatis dikecilkan. Atau isi URL foto di bawah. Kosongkan keduanya untuk avatar inisial otomatis.</p>
+          </div>
+        </div>
+        <input data-f="foto" value="${esc(dev.foto || '')}" placeholder="URL foto https://... (opsional)" style="margin-top:12px" />
         <label>Fun facts (satu per baris)</label>
         <textarea data-f="funFacts">${esc((dev.funFacts || []).join('\n'))}</textarea>
         <div class="row">
@@ -185,6 +206,35 @@ const settingFields = [
           <button class="btn-primary" type="button" data-act="save">${isNew ? 'Tambahkan' : 'Simpan Perubahan'}</button>
           ${isNew ? '<button class="btn-ghost" type="button" data-act="cancel">Batal</button>' : '<button class="btn-danger" type="button" data-act="delete">Hapus</button>'}
         </div>`;
+      const fotoInput = card.querySelector('[data-f="foto"]');
+      const preview = card.querySelector('[data-f="foto-preview"]');
+      const refreshPreview = () => {
+        const nama = card.querySelector('[data-f="nama"]').value || 'Developer';
+        preview.src = fotoInput.value.trim() ||
+          'https://ui-avatars.com/api/?name=' + encodeURIComponent(nama) + '&background=064e3b&color=fbbf24&size=200&bold=true';
+      };
+      refreshPreview();
+      fotoInput.addEventListener('input', refreshPreview);
+      card.querySelector('[data-f="nama"]').addEventListener('input', refreshPreview);
+      card.querySelector('[data-f="foto-file"]').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const max = 512;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoInput.value = canvas.toDataURL('image/jpeg', 0.85);
+          refreshPreview();
+          URL.revokeObjectURL(img.src);
+          toast('📷 Foto siap. Jangan lupa klik Simpan.');
+        };
+        img.onerror = () => toast('File itu bukan gambar yang valid.', true);
+        img.src = URL.createObjectURL(file);
+      });
       card.querySelector('[data-act="save"]').addEventListener('click', () => saveDev(card));
       const cancelBtn = card.querySelector('[data-act="cancel"]');
       if (cancelBtn) cancelBtn.addEventListener('click', () => card.remove());
