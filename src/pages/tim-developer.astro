@@ -1264,7 +1264,7 @@ const developers = await getDevelopersList();
                 <img
                   src={dev.foto || `https://ui-avatars.com/api/?name=${encodeURIComponent(dev.nama)}&background=064e3b&color=fbbf24&size=200&bold=true`}
                   alt={dev.nama}
-                  style="object-position: center 20%;"
+                 
                 />
               </div>
               <h3 class="dev-name">{dev.nama}</h3>
@@ -1824,7 +1824,7 @@ const developers = await getDevelopersList();
           }).join('');
           return '<div data-reveal class="is-visible" style="--reveal-delay: ' + (index * 90) + 'ms;">' +
             '<div class="dev-card text-center">' +
-              '<div class="dev-avatar"><img src="' + esc(foto) + '" alt="' + esc(dev.nama) + '" style="object-position: center 20%;" /></div>' +
+              '<div class="dev-avatar"><img src="' + esc(foto) + '" alt="' + esc(dev.nama) + '" /></div>' +
               '<h3 class="dev-name">' + esc(dev.nama) + '</h3>' +
               '<span class="dev-role">' + esc(dev.role) + '</span>' +
               '<p class="dev-bio">' + esc(dev.bio) + '</p>' +
