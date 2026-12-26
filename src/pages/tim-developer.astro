@@ -990,6 +990,52 @@ const developers = await getDevelopersList();
       pointer-events: none;
     }
     :global(.gallery-tile:hover .gallery-tile-title) { opacity: 1; transform: translateY(0); }
+    .gallery-stage { position: relative; }
+    :global(.gallery-lyrics) {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 48px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    :global(.gallery-lyrics.show) { opacity: 1; }
+    :global(.gallery-lyrics-line) {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0,0,0,.85), 0 0 42px rgba(16,185,129,.45);
+      background: rgba(3, 6, 12, 0.42);
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      padding: 16px 30px;
+      max-width: 820px;
+    }
+    :global(.gallery-lyrics-line.pop) { animation: lyrics-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes lyrics-pop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    :global(.gallery-lyrics-next) {
+      margin-top: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: rgba(226, 232, 240, 0.72);
+      text-shadow: 0 2px 12px rgba(0,0,0,.9);
+    }
+    /* Lirik hanya untuk tampilan desktop */
+    @media (max-width: 991px) {
+      :global(.gallery-lyrics) { display: none !important; }
+    }
     :global(.gallery-empty) {
       border: 1.5px dashed rgba(52, 211, 153, 0.4);
       border-radius: 18px;
@@ -1334,8 +1380,14 @@ const developers = await getDevelopersList();
         <h2 class="makers-heading" data-setting="gallery_heading">HASIL KEGIATAN KITA</h2>
         <p class="makers-sub" data-setting="gallery_sub">Dokumentasi kegiatan dan hasil karya tim selama membangun portal ini.</p>
       </div>
-      <div class="gallery-box" id="gallery-box" data-reveal>
-        <div class="gallery-empty">📸 Memuat foto kegiatan...</div>
+      <div class="gallery-stage" data-reveal>
+        <div class="gallery-box" id="gallery-box">
+          <div class="gallery-empty">📸 Memuat foto kegiatan...</div>
+        </div>
+        <div class="gallery-lyrics" id="gallery-lyrics" aria-hidden="true">
+          <div class="gallery-lyrics-line" id="gallery-lyrics-line"></div>
+          <div class="gallery-lyrics-next" id="gallery-lyrics-next"></div>
+        </div>
       </div>
       <a class="gallery-all-btn" href="/galeri">Lihat Semua Galeri <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -1855,6 +1907,55 @@ const developers = await getDevelopersList();
         lightbox.classList.add('open');
         lightbox.addEventListener('click', function () { lightbox.classList.remove('profile-mode'); }, { once: true });
       });
+
+      // Lirik sinkron "About You" — The 1975 di tengah kotak galeri (desktop saja).
+      // Lirik diambil dari LRCLIB (lirik tersinkron per baris), waktu lagu dari player.
+      (function initLyrics() {
+        if (!window.matchMedia('(min-width: 992px)').matches) return;
+        var wrap = document.getElementById('gallery-lyrics');
+        var lineEl = document.getElementById('gallery-lyrics-line');
+        var nextEl = document.getElementById('gallery-lyrics-next');
+        if (!wrap || !lineEl) return;
+        var lines = [];
+        var currentIdx = -2;
+        fetch('https://lrclib.net/api/get?artist_name=The%201975&track_name=About%20You&album_name=Being%20Funny%20in%20a%20Foreign%20Language&duration=322')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.syncedLyrics) return;
+            lines = data.syncedLyrics.split('\n').map(function (raw) {
+              var m = raw.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/);
+              if (!m) return null;
+              return { t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() };
+            }).filter(function (l) { return l && l.text; });
+          })
+          .catch(function () {});
+        setInterval(function () {
+          var state = window.__eastereggMusic ? window.__eastereggMusic() : null;
+          if (!state || !state.playing || lines.length === 0) {
+            wrap.classList.remove('show');
+            currentIdx = -2;
+            return;
+          }
+          var idx = -1;
+          for (var i = 0; i < lines.length; i++) {
+            if (state.time >= lines[i].t) idx = i;
+            else break;
+          }
+          if (idx === currentIdx) return;
+          currentIdx = idx;
+          if (idx < 0) {
+            lineEl.textContent = '♪ About You — The 1975 ♪';
+            nextEl.textContent = '';
+          } else {
+            lineEl.textContent = lines[idx].text;
+            nextEl.textContent = lines[idx + 1] ? lines[idx + 1].text : '';
+          }
+          wrap.classList.add('show');
+          lineEl.classList.remove('pop');
+          void lineEl.offsetWidth;
+          lineEl.classList.add('pop');
+        }, 250);
+      })();
 
       fetch('/api/gallery').then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
         var box = document.getElementById('gallery-box');

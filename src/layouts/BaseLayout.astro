@@ -322,6 +322,13 @@ const {
           }
         });
 
+        // Dipakai overlay lirik di galeri untuk sinkron dengan lagu.
+        window.__eastereggMusic = function () {
+          var t = 0;
+          try { if (ready && player && player.getCurrentTime) t = player.getCurrentTime() || 0; } catch (e) {}
+          return { playing: playing, time: t };
+        };
+
         render();
       })();
     </script>
