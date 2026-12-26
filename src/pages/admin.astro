@@ -112,6 +112,35 @@ const settingFields = [
       color: #ffffff; border-color: rgba(52,211,153,.55);
     }
     .tab-panel > h2:first-child { margin-top: 20px; }
+    .cropper-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3,6,12,.92);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .cropper-box {
+      background: #0f172a; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px; padding: 20px; width: min(92vw, 400px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.6); text-align: center;
+    }
+    .cropper-box h3 { margin: 0 0 4px; font-size: 17px; }
+    .cropper-box p { color: var(--muted); font-size: 13px; margin: 0 0 16px; line-height: 1.5; }
+    .cropper-stage {
+      position: relative; margin: 0 auto;
+      width: min(78vw, 320px); height: min(78vw, 320px);
+      border-radius: 16px; overflow: hidden;
+      background: #0b1220; touch-action: none; cursor: grab;
+    }
+    .cropper-stage:active { cursor: grabbing; }
+    .cropper-stage img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; -webkit-user-drag: none; }
+    .cropper-circle {
+      position: absolute; inset: 0; border-radius: 50%;
+      box-shadow: 0 0 0 999px rgba(3,6,12,.55);
+      border: 2px solid rgba(251,191,36,.9);
+      pointer-events: none;
+    }
+    .cropper-zoom { display:flex; align-items:center; gap:12px; margin: 18px 2px 4px; color: var(--muted); font-size: 13px; }
+    .cropper-zoom input[type="range"] { flex: 1; accent-color: var(--accent); padding: 0; }
     .hidden { display:none !important; }
     a { color: var(--gold); }
   </style>
@@ -203,6 +232,25 @@ const settingFields = [
       </section>
     </div>
   </div>
+  <div id="cropper" class="cropper-overlay hidden" role="dialog" aria-label="Potong foto profil">
+    <div class="cropper-box">
+      <h3>✂️ Atur Posisi Foto Profil</h3>
+      <p>Geser foto untuk mengatur posisi wajah di dalam lingkaran, lalu atur zoom-nya.</p>
+      <div class="cropper-stage" id="cropper-stage">
+        <img id="cropper-img" alt="" />
+        <div class="cropper-circle"></div>
+      </div>
+      <div class="cropper-zoom">
+        <span>🔍−</span>
+        <input type="range" id="cropper-zoom" min="1" max="3" step="0.01" value="1" />
+        <span>🔍+</span>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn-ghost" id="cropper-cancel" type="button">Batal</button>
+        <button class="btn-primary" id="cropper-apply" type="button">Pakai Foto Ini</button>
+      </div>
+    </div>
+  </div>
   <div id="toast"></div>
 
   <script is:inline>
@@ -231,6 +279,94 @@ const settingFields = [
       return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
     }
 
+    // Cropper foto profil 1:1 — geser + zoom, hasil 512x512 JPEG.
+    let cropState = null;
+    function openCropper(file, onDone) {
+      const overlay = $('#cropper');
+      const stage = $('#cropper-stage');
+      const img = $('#cropper-img');
+      const zoomInput = $('#cropper-zoom');
+      const url = URL.createObjectURL(file);
+      const probe = new Image();
+      probe.onload = () => {
+        const S = stage.clientWidth;
+        const base = Math.max(S / probe.naturalWidth, S / probe.naturalHeight);
+        cropState = {
+          img: probe, url, onDone, S, base, zoom: 1,
+          x: (S - probe.naturalWidth * base) / 2,
+          y: (S - probe.naturalHeight * base) / 2,
+        };
+        img.src = url;
+        zoomInput.value = '1';
+        overlay.classList.remove('hidden');
+        renderCrop();
+      };
+      probe.onerror = () => { URL.revokeObjectURL(url); toast('File itu bukan gambar yang valid.', true); };
+      probe.src = url;
+    }
+    function renderCrop() {
+      if (!cropState) return;
+      const { img, S, base, zoom } = cropState;
+      const scale = base * zoom;
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      cropState.x = Math.min(0, Math.max(S - w, cropState.x));
+      cropState.y = Math.min(0, Math.max(S - h, cropState.y));
+      const el = $('#cropper-img');
+      el.style.width = w + 'px';
+      el.style.height = h + 'px';
+      el.style.transform = 'translate(' + cropState.x + 'px,' + cropState.y + 'px)';
+    }
+    function closeCropper() {
+      $('#cropper').classList.add('hidden');
+      if (cropState) URL.revokeObjectURL(cropState.url);
+      cropState = null;
+    }
+    (function initCropper() {
+      const stage = $('#cropper-stage');
+      let dragging = null;
+      stage.addEventListener('pointerdown', (e) => {
+        if (!cropState) return;
+        dragging = { px: e.clientX, py: e.clientY, x: cropState.x, y: cropState.y };
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging || !cropState) return;
+        cropState.x = dragging.x + (e.clientX - dragging.px);
+        cropState.y = dragging.y + (e.clientY - dragging.py);
+        renderCrop();
+      });
+      ['pointerup', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => { dragging = null; }));
+      $('#cropper-zoom').addEventListener('input', (e) => {
+        if (!cropState) return;
+        const { S, base, img } = cropState;
+        const oldScale = base * cropState.zoom;
+        cropState.zoom = Number(e.target.value);
+        const newScale = base * cropState.zoom;
+        // Jaga titik tengah tetap di tempat saat zoom berubah.
+        cropState.x = S / 2 - (S / 2 - cropState.x) * (newScale / oldScale);
+        cropState.y = S / 2 - (S / 2 - cropState.y) * (newScale / oldScale);
+        renderCrop();
+      });
+      $('#cropper-cancel').addEventListener('click', closeCropper);
+      $('#cropper-apply').addEventListener('click', () => {
+        if (!cropState) return;
+        const { img, S, base, zoom, x, y, onDone } = cropState;
+        const scale = base * zoom;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        canvas.getContext('2d').drawImage(
+          img,
+          -x / scale, -y / scale, S / scale, S / scale,
+          0, 0, 512, 512
+        );
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        closeCropper();
+        onDone(dataUrl);
+      });
+    })();
+
     function devCard(dev) {
       const isNew = !dev.id;
       const card = document.createElement('div');
@@ -254,7 +390,7 @@ const settingFields = [
             <label class="upload-btn">📷 Upload Foto
               <input type="file" accept="image/*" data-f="foto-file" hidden />
             </label>
-            <p class="photo-note">Pilih foto dari HP/PC, otomatis dikecilkan. Atau isi URL foto di bawah. Kosongkan keduanya untuk avatar inisial otomatis.</p>
+            <p class="photo-note">Pilih foto dari HP/PC, lalu geser & zoom untuk mengatur posisinya. Atau isi URL foto di bawah. Kosongkan keduanya untuk avatar inisial otomatis.</p>
           </div>
         </div>
         <input data-f="foto" value="${esc(dev.foto || '')}" placeholder="URL foto https://... (opsional)" style="margin-top:12px" />
@@ -284,22 +420,13 @@ const settingFields = [
       card.querySelector('[data-f="nama"]').addEventListener('input', refreshPreview);
       card.querySelector('[data-f="foto-file"]').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
+        e.target.value = '';
         if (!file) return;
-        const img = new Image();
-        img.onload = () => {
-          const max = 512;
-          const scale = Math.min(1, max / Math.max(img.width, img.height));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          fotoInput.value = canvas.toDataURL('image/jpeg', 0.85);
+        openCropper(file, (dataUrl) => {
+          fotoInput.value = dataUrl;
           refreshPreview();
-          URL.revokeObjectURL(img.src);
-          toast('📷 Foto siap. Jangan lupa klik Simpan.');
-        };
-        img.onerror = () => toast('File itu bukan gambar yang valid.', true);
-        img.src = URL.createObjectURL(file);
+          toast('📷 Foto profil siap. Jangan lupa klik Simpan.');
+        });
       });
       card.querySelector('[data-act="save"]').addEventListener('click', () => saveDev(card));
       const cancelBtn = card.querySelector('[data-act="cancel"]');
