@@ -194,7 +194,8 @@ const {
         var icon = btn.querySelector('i');
         var player = null;
         var ready = false;
-        var wantPlay = false;   // perintah play menunggu API siap
+        var wantPlay = true;    // autoplay: langsung putar begitu API siap
+        var mutedAutoplay = false; // browser memblokir suara: putar bisu dulu
         var playing = false;
         var interacted = false; // klik pertama sudah terjadi
 
@@ -256,7 +257,20 @@ const {
                 onReady: function () {
                   ready = true;
                   try { player.setVolume(65); } catch (e) {}
-                  if (wantPlay) play();
+                  if (wantPlay) {
+                    play();
+                    // Browser biasanya memblokir autoplay bersuara. Kalau setelah
+                    // 1 detik belum jalan, putar dalam keadaan bisu dulu, lalu
+                    // suara dinyalakan pada sentuhan/klik pertama pengunjung.
+                    setTimeout(function () {
+                      if (!wantPlay || playing) return;
+                      try {
+                        mutedAutoplay = true;
+                        player.mute();
+                        player.playVideo();
+                      } catch (e) {}
+                    }, 1000);
+                  }
                 },
                 onStateChange: function (e) {
                   if (e.data === YT.PlayerState.PLAYING) { playing = true; render(); }
@@ -272,23 +286,34 @@ const {
           } catch (e) { /* abaikan, halaman tetap normal */ }
         };
 
-        // Klik/ketuk pertama di mana saja: musik mulai otomatis (sekali),
-        // kecuali pengguna pernah mematikannya (preferensi tersimpan).
+        // Sentuhan/klik pertama di mana saja: nyalakan suara autoplay yang
+        // tadi terpaksa bisu, atau mulai putar kalau autoplay total diblokir.
         function firstInteraction(e) {
           if (interacted) return;
           if (e.target && btn.contains(e.target)) return; // tombol ditangani sendiri
           interacted = true;
           document.removeEventListener('pointerdown', firstInteraction, true);
+          document.removeEventListener('touchstart', firstInteraction, true);
           document.removeEventListener('keydown', firstInteraction, true);
-          if (pref() !== 'off' && !playing) play();
+          if (mutedAutoplay && player && player.unMute) {
+            try { player.unMute(); player.setVolume(65); } catch (err) {}
+            mutedAutoplay = false;
+          }
+          if (!playing) play();
         }
         document.addEventListener('pointerdown', firstInteraction, true);
+        document.addEventListener('touchstart', firstInteraction, true);
         document.addEventListener('keydown', firstInteraction, true);
 
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
           interacted = true;
-          if (playing || wantPlay) {
+          if (mutedAutoplay && player && player.unMute) {
+            try { player.unMute(); player.setVolume(65); } catch (err) {}
+            mutedAutoplay = false;
+            setPref('on');
+            play();
+          } else if (playing || wantPlay) {
             setPref('off');
             pause();
           } else {
