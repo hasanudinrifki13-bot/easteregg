@@ -289,17 +289,20 @@ const settingFields = [
       const url = URL.createObjectURL(file);
       const probe = new Image();
       probe.onload = () => {
-        const S = stage.clientWidth;
-        const base = Math.max(S / probe.naturalWidth, S / probe.naturalHeight);
-        cropState = {
-          img: probe, url, onDone, S, base, zoom: 1,
-          x: (S - probe.naturalWidth * base) / 2,
-          y: (S - probe.naturalHeight * base) / 2,
-        };
         img.src = url;
         zoomInput.value = '1';
         overlay.classList.remove('hidden');
-        renderCrop();
+        // Ukur stage setelah overlay tampil; saat masih hidden lebarnya 0.
+        requestAnimationFrame(() => {
+          const S = stage.clientWidth || Math.min(window.innerWidth * 0.78, 320);
+          const base = Math.max(S / probe.naturalWidth, S / probe.naturalHeight);
+          cropState = {
+            img: probe, url, onDone, S, base, zoom: 1,
+            x: (S - probe.naturalWidth * base) / 2,
+            y: (S - probe.naturalHeight * base) / 2,
+          };
+          renderCrop();
+        });
       };
       probe.onerror = () => { URL.revokeObjectURL(url); toast('File itu bukan gambar yang valid.', true); };
       probe.src = url;
