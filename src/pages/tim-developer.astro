@@ -1026,10 +1026,11 @@ const developers = await getDevelopersList();
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     :global(.gallery-lyrics-next) {
-      margin-top: 12px;
-      font-size: 1rem;
+      margin-top: 14px;
+      font-size: 1.08rem;
       font-weight: 600;
-      color: rgba(226, 232, 240, 0.72);
+      font-style: italic;
+      color: rgba(253, 224, 171, 0.92);
       text-shadow: 0 2px 12px rgba(0,0,0,.9);
     }
     /* Lirik hanya untuk tampilan desktop */
@@ -1918,6 +1919,35 @@ const developers = await getDevelopersList();
         if (!wrap || !lineEl) return;
         var lines = [];
         var currentIdx = -2;
+        var translations = {};
+        // Terjemahan baris lirik ke Bahasa Indonesia (Google Translate, cadangan MyMemory).
+        function translateLine(text, idx) {
+          if (translations[text]) {
+            if (currentIdx === idx) nextEl.textContent = translations[text];
+            return;
+          }
+          var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=' + encodeURIComponent(text);
+          fetch(url)
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('gtx')); })
+            .then(function (data) {
+              var out = (data && data[0] ? data[0] : []).map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('').trim();
+              if (!out) throw new Error('empty');
+              translations[text] = out;
+              if (currentIdx === idx) nextEl.textContent = out;
+            })
+            .catch(function () {
+              fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en%7Cid')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                  var out = data && data.responseData && data.responseData.translatedText;
+                  if (out && out.indexOf('MYMEMORY WARNING') !== 0) {
+                    translations[text] = out;
+                    if (currentIdx === idx) nextEl.textContent = out;
+                  }
+                })
+                .catch(function () {});
+            });
+        }
         fetch('https://lrclib.net/api/get?artist_name=The%201975&track_name=About%20You&album_name=Being%20Funny%20in%20a%20Foreign%20Language&duration=322')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
@@ -1948,7 +1978,8 @@ const developers = await getDevelopersList();
             nextEl.textContent = '';
           } else {
             lineEl.textContent = lines[idx].text;
-            nextEl.textContent = lines[idx + 1] ? lines[idx + 1].text : '';
+            nextEl.textContent = translations[lines[idx].text] || '';
+            translateLine(lines[idx].text, idx);
           }
           wrap.classList.add('show');
           lineEl.classList.remove('pop');
